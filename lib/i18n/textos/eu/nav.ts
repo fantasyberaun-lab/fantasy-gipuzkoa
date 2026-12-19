@@ -9,6 +9,7 @@ const eu: Seccion = {
   avisos: "Abisuak",
   chat: "Txata",
   match: "Match",
+  reyes: "Errege",
   navegacionPrincipal: "Nabigazio nagusia",
   sinLeer: (n: number) => `${n} irakurri gabe`,
 };

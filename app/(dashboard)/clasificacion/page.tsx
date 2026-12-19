@@ -11,6 +11,8 @@ import AvatarPerfil from "@/components/AvatarPerfil";
 import Segmentado from "@/components/Segmentado";
 import { useMundial } from "@/components/MundialProvider";
 import ClasificacionHistorico from "@/components/mundial/ClasificacionHistorico";
+import { useReyes } from "@/components/ReyesProvider";
+import ClasificacionReyesVista from "@/components/reyes/ClasificacionReyesVista";
 import InsigniaNivel from "@/components/InsigniaNivel";
 import InsigniaEstadoClausula, { estadoClausula } from "@/components/InsigniaEstadoClausula";
 import { clausulazosCerrados } from "@/lib/mercadoCountdown";
@@ -787,6 +789,7 @@ export default function ClasificacionPage() {
   const { t } = useIdioma();
   const h = t.mundial.historico;
   const { modoMatch } = useMundial();
+  const { activo: reyesActivo } = useReyes();
   const [vista, setVista] = useState<"actual" | "historico">("actual");
   const [inicial, setInicial] = useState<string | null>(null);
 
@@ -811,8 +814,14 @@ export default function ClasificacionPage() {
         ]}
       />
       {vista === "actual" ? (
-        // Con el evento activo, "Actual" es la clasificación del Mundial; las ligas pasan al Histórico.
-        modoMatch ? <ClasificacionHistorico key="mundial" fijo="mundial" /> : <ClasificacionActual />
+        // Con un evento activo, "Actual" es la clasificación del evento (Reyes o Mundial); las ligas pasan al Histórico.
+        reyesActivo ? (
+          <ClasificacionReyesVista key="reyes" />
+        ) : modoMatch ? (
+          <ClasificacionHistorico key="mundial" fijo="mundial" />
+        ) : (
+          <ClasificacionActual />
+        )
       ) : (
         <ClasificacionHistorico key="historico" inicial={inicial} />
       )}
