@@ -17,6 +17,7 @@ const TABS = [
   { href: "/admin/sugerencias", label: "Sugerencias" },
   { href: "/admin/chat", label: "Chat" },
   { href: "/admin/mundial", label: "Mundial" },
+  { href: "/admin/reyes", label: "Reyes" },
   { href: "/admin/variables", label: "Variables" },
 ];
 

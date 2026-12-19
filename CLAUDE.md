@@ -192,6 +192,34 @@ servidor. Los puntos no se guardan: se calculan al leer (`mundial_puntos_usuario
 hacen a mano desde Admin > Mundial. Requiere 0140 (iconos especiales). El torneo del Mundial se crea a mano
 (un `insert` en `tournaments` lanza un push a todos). Elo/valor de Gukesh y Sindarov son provisionales.
 
+## Evento Torneo de Reyes (0148)
+
+Evento temporal aparte (V Open Activo de Reyes Beraun Bera, 2 ene 2027, 7 rondas), apagado por defecto. NO toca
+saldos, plantillas ni mercado: tablas `reyes_*`. Mientras está activo (o la cuenta está en modo prueba,
+`reyes_preview`) la pestaña **Reyes** (`/reyes`) SUSTITUYE a Plantilla y es la primera (`ReyesProvider`,
+`TabNav`, `useRedirigirAReyes` en `/plantilla`, como Match en el Mundial). Su clasificación va en
+Clasificación > Actual (`ClasificacionReyesVista`; las ligas pasan a Histórico) y los datos del torneo en
+Torneos (`DatosTorneoReyes`). `/reyes` tiene 3 subpestañas: Información (estrellas, premio por equipos, cómo se
+juega), Fichajes (equipo en cuadrados grandes + lista con buscador/filtros/paginación al estilo Mercado) y Mi
+plantilla (capitán). El borrador de plantilla vive en `useBorradorReyes` y se guarda con un botón.
+Presupuesto 600 M, máx. 6 jugadores (`reyes_evento`, editables; 0149 puso el presupuesto y la escala antigua de precios; 0150 los sustituye por el mercado normal 0151 hace la carga robusta (errores por jugador) y 0152 añade el WHERE que exige pg_safeupdate (Supabase); ambas sobre 0148, ya aplicada). Puntos = puntos
+reales del torneo (1/½/0); jugadoras x2; capitán x`capitan_mult`; un jugador nunca aporta más de `tope_jugador` (14).
+Los puntos se calculan al leer (`reyes_puntos_fantasy`). PRECIOS = precio de mercado normal del juego
+(`players.valor_mercado`; si el participante no está en `players` se da de alta con `calcular_valor_inicial(elo,
+anio_nacimiento)`); `reyes_calcular_precio` y `precio_base/coef/factor_mujer` de 0148 quedan SIN USO. Se copia a
+`reyes_jugadores.precio` al cargar o con "Actualizar precios y sexo desde el mercado" (foto del momento: el valor
+real varía a diario). SEXO desde `players.sexo` (nuevo: ficha FIDE vía `/api/reyes/fide`, solo root; sin dato = 'M').
+EQUIPOS automáticos (`reyes_recalcular_equipos`): clubs con MÁS de `equipo_min_jugadores` (15, estricto); los que
+contienen "beraun" no optan al premio; estrellas = `estrellas_n` de mayor Elo. Carga de participantes (Admin > Reyes,
+solo root, acción explícita): lee Chess-Results (`/api/importador`), consulta la FIDE (sexo y año de nacimiento) y
+`admin_reyes_importar_jugadores` da de alta en `players` a los que falten (activo=false, categoria '3'; NO salen en
+Mercado ni plantillas iniciales porque no están inscritos en un torneo, 0056; SÍ salen en la pestaña Jugadores). El año
+de nacimiento solo vive en `players` (protegido por 0031: menores de 20 = "sub20"). Resultados por ronda desde Admin >
+Reyes (importador). Cierre de plantillas: `reyes_evento.cierre`. Todo se escribe por funciones `security definer`
+(`guardar_plantilla_reyes`, `admin_reyes_*`). Antes de encender: borrar datos DEMO. Euskera: borrador sin revisar.
+
+Cambios 0153 (Reyes): título FIDE en `reyes_jugadores.titulo` (GM, IM, FM, CM, WGM, WIM, WFM, WCM; se saca de la ficha FIDE en `/api/reyes/fide` y se edita a mano; se muestra como GM/MI/MF/GMF… en es/eu y con el código FIDE en en). ESTRELLAS a mano desde Admin > Reyes > "Estrellas y títulos" (`admin_reyes_jugador_editar`); ya no hay "los N de mayor Elo" y si no hay ninguna marcada la sección no sale. LEGAL (menores): en la carga (`admin_reyes_importar_jugadores`) quien no esté ya en `players` y haya nacido en 2013 o después (menor de 14 años en 2027) NO se guarda con nombre: 0154 lo guarda como fila anónima `Jugador externo <nº>` (`externo=true`, `rank_inicial` = nº del ranking inicial de Chess-Results; sin nombre, FIDE ID, año ni `player_id`; Elo, club oculto para contar el equipo y sexo para el x2), igual que la primera liga trata a los "rivales externos" (solo Elo, sin nombre). Se pueden fichar y sus resultados puntúan: el panel los empareja por el nº de ranking (carga final con la lista cerrada). Sin nº de ranking (lista pegada) se omiten. NO FEDERADOS (sin FIDE ID o sin edad/sexo en la FIDE): viven solo en `reyes_*` (`player_id` null, sexo M por defecto, precio `calcular_valor_inicial(elo, null)`); solo los adultos con FIDE ID, año y sexo se dan de alta en `players`. El panel obliga a consultar la FIDE antes de cargar y no carga los que fallaron (sin año no se sabe si son menores). Limpieza de lo cargado con la lógica antigua: `scripts/reyes-limpieza-consulta.sql` (solo lectura) y `scripts/reyes-limpieza-menores.sql` (transacción que termina en ROLLBACK; la ejecuta el usuario).
+
 ## Cosas que NO hacer
 
 - No expongas el email de un usuario al navegador: el login por nombre de usuario se resuelve en

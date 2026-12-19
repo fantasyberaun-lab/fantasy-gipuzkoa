@@ -9,6 +9,7 @@ const en: Seccion = {
   avisos: "Alerts",
   chat: "Chat",
   match: "Match",
+  reyes: "Kings",
   navegacionPrincipal: "Main navigation",
   sinLeer: (n: number) => `${n} unread`,
 };

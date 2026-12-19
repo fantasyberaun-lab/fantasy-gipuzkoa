@@ -30,6 +30,7 @@ import pronosticos from "./pronosticos";
 import pwa from "./pwa";
 import racha from "./racha";
 import reglas from "./reglas";
+import reyes from "./reyes";
 import saldo from "./saldo";
 import sugerencias from "./sugerencias";
 import torneos from "./torneos";
@@ -69,6 +70,7 @@ const es = {
   pwa,
   racha,
   reglas,
+  reyes,
   saldo,
   sugerencias,
   torneos,

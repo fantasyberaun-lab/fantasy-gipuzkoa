@@ -4,6 +4,7 @@ import { useState } from "react";
 import PlayerCard from "@/components/PlayerCard";
 import { useT } from "@/components/IdiomaProvider";
 import { useRedirigirAMatch } from "@/components/MundialProvider";
+import { useRedirigirAReyes } from "@/components/ReyesProvider";
 import { useGameState } from "@/components/GameStateProvider";
 import { resumenPlantilla } from "@/lib/plantillaStats";
 import { gameConfig } from "@/lib/gameConfig";
@@ -283,5 +284,6 @@ function PlantillaReal() {
 // Nada se borra: al apagar el modo vuelve tal cual.
 export default function PlantillaPage() {
   const enMatch = useRedirigirAMatch();
-  return enMatch ? null : <PlantillaReal />;
+  const enReyes = useRedirigirAReyes();
+  return enMatch || enReyes ? null : <PlantillaReal />;
 }

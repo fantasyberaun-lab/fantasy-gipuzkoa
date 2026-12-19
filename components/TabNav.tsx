@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { useT } from "@/components/IdiomaProvider";
 import { useChat } from "@/components/ChatProvider";
 import { useMundial } from "@/components/MundialProvider";
+import { useReyes } from "@/components/ReyesProvider";
 import { sonar } from "@/lib/sonido";
 
 // Iconos (trazo, 24x24) para la barra inferior del móvil.
@@ -24,7 +25,7 @@ const icon = (d: string) => (
 
 interface Tab {
   href: string;
-  clave: "plantilla" | "match" | "mercado" | "jugadores" | "clasificacion" | "torneos" | "chat"; // mismo nombre en escritorio y en la barra inferior del móvil
+  clave: "plantilla" | "match" | "reyes" | "mercado" | "jugadores" | "clasificacion" | "torneos" | "chat"; // mismo nombre en escritorio y en la barra inferior del móvil
   icono: ReactNode;
 }
 
@@ -33,6 +34,15 @@ const TAB_MATCH: Tab = {
   href: "/match",
   clave: "match",
   icono: icon("M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"),
+};
+
+// Evento "Torneo de Reyes": mientras esté activo sustituye a Plantilla (y a Match) como primera pestaña.
+const TAB_REYES: Tab = {
+  href: "/reyes",
+  clave: "reyes",
+  icono: icon(
+    "M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z"
+  ),
 };
 
 const TABS: Tab[] = [
@@ -108,6 +118,7 @@ export default function TabNav() {
   const t = useT();
   const { globo } = useChat();
   const { modoMatch } = useMundial();
+  const { activo: reyesActivo } = useReyes();
 
   // Los Avisos viven en la campana de la cabecera; la pestaña de abajo es el Chat.
   // Jugadores también está en la liga pública (para consultar el valor de mercado);
@@ -117,7 +128,10 @@ export default function TabNav() {
   const base = modoMatch
     ? TABS.filter((tab) => tab.href !== "/mercado").map((tab) => (tab.href === "/plantilla" ? TAB_MATCH : tab))
     : TABS;
-  const tabs = base;
+  // Reyes ocupa el sitio de Plantilla (o de Match), que queda oculta mientras dure el evento.
+  const tabs = reyesActivo
+    ? base.map((tab) => (tab.href === "/plantilla" || tab.href === "/match" ? TAB_REYES : tab))
+    : base;
 
   return (
     <>

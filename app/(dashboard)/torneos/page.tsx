@@ -5,6 +5,7 @@ import { useDatosCacheados } from "@/lib/useDatosCacheados";
 import { createClient } from "@/lib/supabase/client";
 import { useIdioma } from "@/components/IdiomaProvider";
 import { fetchTorneos } from "@/lib/supabase/torneosQueries";
+import DatosTorneoReyes from "@/components/reyes/DatosTorneoReyes";
 import { estadoTorneo, ordenarTorneos, rangoFechas, type Torneo } from "@/lib/torneos";
 
 // Listado de torneos para los managers: SOLO LECTURA. Crear, editar o borrar
@@ -25,14 +26,18 @@ export default function TorneosPage() {
 
   if (torneos.length === 0) {
     return (
-      <p className="py-6 text-center text-sm text-neutral-500">
-        {tt.vacio}
-      </p>
+      <div className="flex flex-col gap-4">
+        <DatosTorneoReyes />
+        <p className="py-6 text-center text-sm text-neutral-500">
+          {tt.vacio}
+        </p>
+      </div>
     );
   }
 
   return (
     <div className="flex flex-col gap-4">
+      <DatosTorneoReyes />
       <p className="text-sm text-neutral-500">
         {tt.intro}
       </p>

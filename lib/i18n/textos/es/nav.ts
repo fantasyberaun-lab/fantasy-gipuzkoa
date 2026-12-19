@@ -11,6 +11,7 @@ const es = {
   avisos: "Avisos",
   chat: "Chat",
   match: "Match",
+  reyes: "Reyes",
   navegacionPrincipal: "Navegación principal",
   sinLeer: (n: number) => `${n} sin leer`,
 };

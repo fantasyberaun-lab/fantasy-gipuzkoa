@@ -7,6 +7,7 @@ const RUTAS_PROTEGIDAS = [
   "/plantilla",
   "/mercado",
   "/match",
+  "/reyes",
   "/jugadores",
   "/clasificacion",
   "/torneos",
