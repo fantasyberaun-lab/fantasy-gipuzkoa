@@ -58,12 +58,14 @@ const es = {
     reglasTitulo: "Cómo se juega",
     reglas: {
       equipo:
-        "Elige un equipo del torneo y ficha a sus jugadores con tu presupuesto. Los jugadores sin equipo se pueden fichar siempre, sea cual sea tu equipo.",
+        "Primero eliges un club del torneo. Después puedes fichar jugadores de dos grupos, mezclándolos como quieras: los de tu club y los que no tienen equipo. Lo que no puedes es fichar jugadores de otro club. El club no da puntos: los puntos los hacen tus jugadores.",
       puntos:
         "Cada jugador que fichas puntúa lo que consiga en el torneo: 1 punto por victoria, ½ por tablas y 0 por derrota.",
-      mujeres: "Las jugadoras puntúan doble, como en el premio por equipos del torneo.",
-      capitan: (m: number, t: number, rondas: number) =>
-        `Tu capitán multiplica sus puntos por ${m}, y cada jugador podrá aportar como máximo ${t} puntos (${rondas} rondas × 2).`,
+      // m: multiplicador del capitán; t: tope de puntos por jugador.
+      mujeres: (m: number) =>
+        `Las jugadoras puntúan doble: una victoria vale 2 puntos y unas tablas, 1. Si además es tu capitana, se multiplica otra vez por ${m}: una victoria vale ${2 * m}.`,
+      capitan: (m: number) => `Tu capitán multiplica sus puntos por ${m}: una victoria vale ${m}.`,
+      tope: (t: number) => `Nadie (ni jugador ni jugadora) puede sumar más de ${t} puntos en todo el torneo.`,
       limite: (n: number, presupuesto: string) => `Máximo ${n} jugadores por plantilla para un presupuesto de ${presupuesto} M.`,
       cierre: "No se puede cambiar la plantilla una vez cerrado el plazo: elige bien antes de la primera ronda.",
     },
@@ -75,7 +77,7 @@ const es = {
   plantilla: {
     equipoTitulo: "1. Elige tu equipo",
     equipoAyuda:
-      "Fichas jugadores de este equipo y jugadores sin equipo. Pulsa un equipo para elegirlo; puedes cambiarlo hasta el cierre.",
+      "Podrás fichar jugadores de este club y también jugadores sin equipo, mezclados como quieras; de otros clubes, no. El club no da puntos: puntúan tus jugadores. Puedes cambiarlo hasta el cierre (se quitarán los fichajes de tu club anterior).",
     equipoSin: "Sin equipo",
     equipoSinAyuda: "Solo jugadores independientes",
     equipoJugadores: (n: number) => `${n} jugador${n === 1 ? "" : "es"}`,
@@ -110,13 +112,14 @@ const es = {
     noCabe: "No cabe en el presupuesto",
     lleno: "Plantilla completa",
     enPlantilla: "En tu plantilla",
-    jugadora: "Jugadora: puntúa doble",
+    jugadora: "Jugadora: puntúa doble (con el tope de puntos por jugador)",
     irAMiPlantilla: "Ver mi plantilla y elegir capitán",
     irAFichajes: "Ir a Fichajes",
     miTitulo: "Tu plantilla",
     miVacia: "Todavía no has fichado a nadie.",
     capitanTitulo: "Tu capitán",
-    capitanAyuda: (m: number, t: number) => `Sus puntos se multiplican por ${m} (hasta un máximo de ${t}). Pulsa a un jugador para nombrarlo capitán.`,
+    capitanAyuda: (m: number, t: number) =>
+      `Sus puntos se multiplican por ${m}: una victoria vale ${m} (y si es una jugadora, ${2 * m}). Máximo ${t} puntos en todo el torneo. Pulsa a un jugador para nombrarlo capitán.`,
     capitanAria: (nombre: string) => `Capitán: ${nombre}`,
     capitanBadge: "C",
     resumen: (n: number, max: number) => `${n} de ${max} jugadores`,
@@ -155,6 +158,9 @@ const es = {
     capitan: "Capitán",
     desempate: "En caso de empate decide la suma de puntos reales de tus jugadores.",
     participantes: (n: number) => `${n} participante${n === 1 ? "" : "s"}`,
+    sinPlantilla: "Sin plantilla en esta liga",
+    juegaCon: (equipo: string) => `Juega con ${equipo}`,
+    soloIndependientes: "Solo independientes",
   },
 };
 

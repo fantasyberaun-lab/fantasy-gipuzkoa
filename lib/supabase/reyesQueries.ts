@@ -1,4 +1,5 @@
 import type { createClient } from "@/lib/supabase/client";
+import { nombreNatural } from "@/lib/nombres";
 
 type Supabase = ReturnType<typeof createClient>;
 
@@ -44,7 +45,8 @@ export interface ReyesEstado {
   capitanMult: number;
   rondas: number;
   rondasJugadas: number;
-  participantes: number;
+  ligaId: string | null; // liga a la que se refieren "mi" y "participantes" (0156)
+  participantes: number; // plantillas guardadas en esa liga
   equipos: ReyesEquipo[];
   jugadores: ReyesJugador[];
   mi: {
@@ -60,7 +62,7 @@ export interface ReyesEstado {
 function leerJugador(j: any): ReyesJugador {
   return {
     id: j.id,
-    nombre: j.nombre,
+    nombre: nombreNatural(j.nombre),
     elo: j.elo ?? null,
     sexo: j.sexo === "F" ? "F" : "M",
     club: j.club ?? null,
@@ -81,8 +83,13 @@ export async function fetchReyesConfig(supabase: Supabase): Promise<ReyesConfig>
   return { activo: !!(data as any).activo };
 }
 
-export async function fetchReyesEstado(supabase: Supabase): Promise<ReyesEstado | null> {
-  const { data, error } = await supabase.rpc("reyes_estado");
+// La plantilla es por liga (0156): `leagueId` es la liga activa. Sin ella, el servidor usa la
+// liga pública del usuario.
+export async function fetchReyesEstado(
+  supabase: Supabase,
+  leagueId: string | null
+): Promise<ReyesEstado | null> {
+  const { data, error } = await supabase.rpc("reyes_estado", { p_league_id: leagueId || null });
   const d = data as any;
   if (error || !d || !d.activo) return null;
   return {
@@ -97,6 +104,7 @@ export async function fetchReyesEstado(supabase: Supabase): Promise<ReyesEstado 
     capitanMult: Number(d.capitan_mult),
     rondas: Number(d.rondas),
     rondasJugadas: Number(d.rondas_jugadas ?? 0),
+    ligaId: d.liga_id ?? null,
     participantes: Number(d.participantes ?? 0),
     equipos: (d.equipos ?? []).map((e: any) => ({
       id: e.id,
@@ -121,12 +129,14 @@ export async function guardarPlantillaReyes(
   supabase: Supabase,
   equipoId: string | null,
   jugadores: string[],
-  capitanId: string | null
+  capitanId: string | null,
+  leagueId: string | null
 ): Promise<ResultadoAccion> {
   const { data, error } = await supabase.rpc("guardar_plantilla_reyes", {
     p_equipo: equipoId,
     p_jugadores: jugadores,
     p_capitan: capitanId,
+    p_league_id: leagueId || null,
   });
   const d = data as any;
   if (error || !d) return { ok: false, mensaje: "No se pudo guardar. Inténtalo de nuevo." };
@@ -142,10 +152,15 @@ export interface FilaReyes {
   puntosReales: number;
   jugadores: number;
   esYo: boolean;
+  tienePlantilla: boolean; // false: es de la liga pero aún no ha hecho plantilla (sale con 0)
 }
 
-export async function fetchReyesClasificacion(supabase: Supabase): Promise<FilaReyes[]> {
-  const { data, error } = await supabase.rpc("reyes_clasificacion");
+// `leagueId`: liga activa. Salen todos los miembros de esa liga, con su plantilla de esa liga (0156).
+export async function fetchReyesClasificacion(
+  supabase: Supabase,
+  leagueId: string | null
+): Promise<FilaReyes[]> {
+  const { data, error } = await supabase.rpc("reyes_clasificacion", { p_league_id: leagueId || null });
   if (error || !data) return [];
   return (data as any[]).map((f) => ({
     posicion: f.posicion,
@@ -156,6 +171,7 @@ export async function fetchReyesClasificacion(supabase: Supabase): Promise<FilaR
     puntosReales: Number(f.puntos_reales),
     jugadores: f.jugadores,
     esYo: !!f.es_yo,
+    tienePlantilla: f.tiene_plantilla !== false,
   }));
 }
 
@@ -191,9 +207,13 @@ export interface PlantillaAjena {
 
 export async function fetchReyesPlantilla(
   supabase: Supabase,
-  userId: string
+  userId: string,
+  leagueId: string | null
 ): Promise<PlantillaAjena | { mensaje: string } | null> {
-  const { data, error } = await supabase.rpc("reyes_ver_plantilla", { p_user: userId });
+  const { data, error } = await supabase.rpc("reyes_ver_plantilla", {
+    p_user: userId,
+    p_league_id: leagueId || null,
+  });
   const d = data as any;
   if (error || !d) return null;
   if (!d.ok) return { mensaje: d.mensaje ?? "No disponible." };
@@ -202,7 +222,7 @@ export async function fetchReyesPlantilla(
     capitanId: d.capitan_id ?? null,
     jugadores: (d.jugadores ?? []).map((j: any) => ({
       id: j.id,
-      nombre: j.nombre,
+      nombre: nombreNatural(j.nombre),
       elo: j.elo ?? null,
       sexo: j.sexo === "F" ? "F" : "M",
       base: Number(j.base),
@@ -237,6 +257,7 @@ export interface AdminReyes {
     equipoMinJugadores: number;
     estrellasN: number;
     cierre: string;
+    mostrarEnJugadores: boolean; // sus inscritos salen en la pestaña Jugadores (0158)
   };
   equipos: ReyesEquipo[];
   jugadores: AdminReyesJugador[];
@@ -261,6 +282,7 @@ export async function fetchAdminReyes(supabase: Supabase): Promise<AdminReyes | 
       equipoMinJugadores: Number(e.equipo_min_jugadores ?? 15),
       estrellasN: Number(e.estrellas_n ?? 6),
       cierre: e.cierre,
+      mostrarEnJugadores: !!e.mostrar_en_jugadores,
     },
     equipos: (d.equipos ?? []).map((q: any) => ({
       id: q.id,
@@ -304,6 +326,12 @@ function aRespuesta(error: unknown, data: any): RespuestaAdmin {
     return { ok: false, mensaje: tecnico ? `No se pudo completar la acción: ${tecnico}` : "No se pudo completar la acción." };
   }
   return data.ok ? { ok: true, datos: data } : { ok: false, mensaje: data.mensaje ?? "No se pudo completar la acción." };
+}
+
+// Interruptor "Mostrar en la pestaña Jugadores" de los inscritos de Reyes (0158).
+export async function adminReyesMostrarEnJugadores(supabase: Supabase, mostrar: boolean): Promise<RespuestaAdmin> {
+  const { data, error } = await supabase.rpc("admin_reyes_mostrar_en_jugadores", { p_mostrar: mostrar });
+  return aRespuesta(error, data);
 }
 
 export interface AjustesReyes {

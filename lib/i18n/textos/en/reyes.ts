@@ -54,12 +54,13 @@ const en: Seccion = {
     reglasTitulo: "How to play",
     reglas: {
       equipo:
-        "Pick a team from the tournament and sign its players with your budget. Players without a team can always be signed, whichever team you pick.",
+        "First you pick a club from the tournament. Then you can sign players from two groups, mixed as you like: your club's players and players without a team. What you can't do is sign players from another club. The club gives no points: your players score them.",
       puntos:
         "Each player you sign scores what they get in the tournament: 1 point for a win, ½ for a draw and 0 for a loss.",
-      mujeres: "Women players score double, as in the tournament's team prize.",
-      capitan: (m: number, t: number, rondas: number) =>
-        `Your captain's points are multiplied by ${m}, and each player can contribute at most ${t} points (${rondas} rounds × 2).`,
+      mujeres: (m: number) =>
+        `Women players score double: a win is worth 2 points and a draw 1. If she is also your captain, it is multiplied again by ${m}: a win is worth ${2 * m}.`,
+      capitan: (m: number) => `Your captain's points are multiplied by ${m}: a win is worth ${m}.`,
+      tope: (t: number) => `No one (man or woman) can score more than ${t} points over the whole tournament.`,
       limite: (n: number, presupuesto: string) => `Up to ${n} players per squad on a budget of ${presupuesto} M.`,
       cierre: "You can't change your squad once the deadline has passed: choose carefully before round 1.",
     },
@@ -71,7 +72,7 @@ const en: Seccion = {
   plantilla: {
     equipoTitulo: "1. Pick your team",
     equipoAyuda:
-      "You sign players from this team plus players without a team. Tap a team to pick it; you can change it until the deadline.",
+      "You can sign this club's players and players without a team, mixed as you like; not players from other clubs. The club gives no points: your players score. You can change it until the deadline (signings from your previous club will be removed).",
     equipoSin: "No team",
     equipoSinAyuda: "Independent players only",
     equipoJugadores: (n: number) => `${n} player${n === 1 ? "" : "s"}`,
@@ -106,13 +107,14 @@ const en: Seccion = {
     noCabe: "Over budget",
     lleno: "Squad full",
     enPlantilla: "In your squad",
-    jugadora: "Woman player: scores double",
+    jugadora: "Woman player: scores double (within the per-player cap)",
     irAMiPlantilla: "View my squad and pick a captain",
     irAFichajes: "Go to Signings",
     miTitulo: "Your squad",
     miVacia: "You haven't signed anyone yet.",
     capitanTitulo: "Your captain",
-    capitanAyuda: (m: number, t: number) => `Their points are multiplied by ${m} (up to a maximum of ${t}). Tap a player to make them captain.`,
+    capitanAyuda: (m: number, t: number) =>
+      `Their points are multiplied by ${m}: a win is worth ${m} (and ${2 * m} if she is a woman player). Maximum ${t} points over the whole tournament. Tap a player to make them captain.`,
     capitanAria: (nombre: string) => `Captain: ${nombre}`,
     capitanBadge: "C",
     resumen: (n: number, max: number) => `${n} of ${max} players`,
@@ -150,6 +152,9 @@ const en: Seccion = {
     capitan: "Captain",
     desempate: "Ties are decided by the sum of your players' real points.",
     participantes: (n: number) => `${n} participant${n === 1 ? "" : "s"}`,
+    sinPlantilla: "No squad in this league",
+    juegaCon: (equipo: string) => `Plays with ${equipo}`,
+    soloIndependientes: "Independents only",
   },
 };
 

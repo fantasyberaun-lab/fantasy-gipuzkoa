@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useIdioma } from "@/components/IdiomaProvider";
+import { useGameState } from "@/components/GameStateProvider";
 import { createClient } from "@/lib/supabase/client";
 import { fetchReyesEstado, type ReyesEstado } from "@/lib/supabase/reyesQueries";
 import ClasificacionReyes from "@/components/reyes/ClasificacionReyes";
@@ -11,23 +12,27 @@ import ClasificacionReyes from "@/components/reyes/ClasificacionReyes";
 export default function ClasificacionReyesVista() {
   const { t } = useIdioma();
   const supabase = useMemo(() => createClient(), []);
+  // Clasificación de la liga activa (0156).
+  const { equipo, cargando } = useGameState();
+  const ligaId = cargando ? null : equipo.leagueId || null;
   const [estado, setEstado] = useState<ReyesEstado | null | undefined>(undefined);
   const [offset, setOffset] = useState(0);
   const [ahora, setAhora] = useState(() => Date.now());
 
   const cargar = useCallback(async () => {
-    const e = await fetchReyesEstado(supabase);
+    const e = await fetchReyesEstado(supabase, ligaId);
     setEstado(e);
     if (e) setOffset(new Date(e.ahora).getTime() - Date.now());
-  }, [supabase]);
+  }, [supabase, ligaId]);
 
   useEffect(() => {
+    if (cargando) return;
     cargar();
     const id = setInterval(() => {
       if (document.visibilityState === "visible") cargar();
     }, 60 * 1000);
     return () => clearInterval(id);
-  }, [cargar]);
+  }, [cargar, cargando]);
 
   useEffect(() => {
     const id = setInterval(() => setAhora(Date.now()), 1000);

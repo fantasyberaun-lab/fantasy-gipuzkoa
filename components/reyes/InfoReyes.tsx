@@ -117,8 +117,9 @@ export default function InfoReyes({
         <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm">
           <li>{r.reglas.equipo}</li>
           <li>{r.reglas.puntos}</li>
-          <li>{r.reglas.mujeres}</li>
-          <li>{r.reglas.capitan(estado.capitanMult, estado.topeJugador, estado.rondas)}</li>
+          <li>{r.reglas.mujeres(estado.capitanMult)}</li>
+          <li>{r.reglas.capitan(estado.capitanMult)}</li>
+          <li>{r.reglas.tope(estado.topeJugador)}</li>
           <li>{r.reglas.limite(estado.maxJugadores, precioTexto(estado.presupuesto, locale))}</li>
           <li>{r.reglas.cierre}</li>
         </ul>

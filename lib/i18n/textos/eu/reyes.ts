@@ -55,12 +55,13 @@ const eu: Seccion = {
     reglasTitulo: "Nola jokatzen da",
     reglas: {
       equipo:
-        "Aukeratu txapelketako talde bat eta fitxatu bere jokalariak zure aurrekontuarekin. Talderik gabeko jokalariak beti fitxa daitezke, zure taldea edozein dela ere.",
+        "Lehenik, txapelketako klub bat aukeratu behar duzu. Gero, bi taldetako jokalariak fitxa ditzakezu, nahi bezala nahastuta: zure klubekoak eta talderik gabekoak. Beste klub bateko jokalariak, berriz, ezin dituzu fitxatu. Klubak ez du punturik ematen: puntuak zure jokalariek lortzen dituzte.",
       puntos:
         "Fitxatzen duzun jokalari bakoitzak txapelketan lortzen duena puntuatzen du: garaipenak 1 puntu, berdinketak ½ eta porrotak 0.",
-      mujeres: "Jokalari emakumezkoek bikoitza puntuatzen dute, txapelketako taldeen sarian bezala.",
-      capitan: (m: number, t: number, rondas: number) =>
-        `Zure kapitainaren puntuak ${m}z biderkatzen dira, eta jokalari bakoitzak gehienez ${t} puntu eman ditzake (${rondas} txanda × 2).`,
+      mujeres: (m: number) =>
+        `Emakumezkoek bikoitza puntuatzen dute: garaipen batek 2 puntu balio du eta berdinketa batek 1. Gainera zure kapitaina bada, berriro ${m}z biderkatzen da: garaipen batek ${2 * m} balio du.`,
+      capitan: (m: number) => `Zure kapitainaren puntuak ${m}z biderkatzen dira: garaipen batek ${m} balio du.`,
+      tope: (t: number) => `Inork (ez gizonezkoek ez emakumezkoek) ezin du ${t} puntu baino gehiago batu txapelketa osoan.`,
       limite: (n: number, presupuesto: string) => `Gehienez ${n} jokalari plantilla bakoitzeko, ${presupuesto} M-ko aurrekontuarekin.`,
       cierre: "Epea itxi ondoren ezin da plantilla aldatu: ondo aukeratu lehen txanda baino lehen.",
     },
@@ -72,7 +73,7 @@ const eu: Seccion = {
   plantilla: {
     equipoTitulo: "1. Aukeratu zure taldea",
     equipoAyuda:
-      "Talde honetako jokalariak eta talderik gabeko jokalariak fitxa ditzakezu. Sakatu talde bat aukeratzeko; itxi arte alda dezakezu.",
+      "Klub honetako jokalariak eta talderik gabekoak fitxa ditzakezu, nahi bezala nahastuta; beste klubetakoak, ez. Klubak ez du punturik ematen: zure jokalariek puntuatzen dute. Itxiera arte alda dezakezu (aurreko klubeko fitxaketak kenduko dira).",
     equipoSin: "Talderik gabe",
     equipoSinAyuda: "Jokalari independenteak soilik",
     equipoJugadores: (n: number) => `${n} jokalari`,
@@ -106,13 +107,14 @@ const eu: Seccion = {
     noCabe: "Ez da aurrekontuan sartzen",
     lleno: "Plantilla beteta",
     enPlantilla: "Zure plantillan",
-    jugadora: "Jokalari emakumezkoa: bikoitza puntuatzen du",
+    jugadora: "Jokalari emakumezkoa: bikoitza puntuatzen du (jokalari bakoitzeko mugarekin)",
     irAMiPlantilla: "Ikusi nire plantilla eta aukeratu kapitaina",
     irAFichajes: "Joan Fitxaketetara",
     miTitulo: "Zure plantilla",
     miVacia: "Oraindik ez duzu inor fitxatu.",
     capitanTitulo: "Zure kapitaina",
-    capitanAyuda: (m: number, t: number) => `Bere puntuak ${m}z biderkatzen dira (gehienez ${t}). Sakatu jokalari bat kapitain izendatzeko.`,
+    capitanAyuda: (m: number, t: number) =>
+      `Bere puntuak ${m}z biderkatzen dira: garaipen batek ${m} balio du (eta emakumezkoa bada, ${2 * m}). Gehienez ${t} puntu txapelketa osoan. Sakatu jokalari bat kapitain izendatzeko.`,
     capitanAria: (nombre: string) => `Kapitaina: ${nombre}`,
     capitanBadge: "K",
     resumen: (n: number, max: number) => `${max} jokalaritik ${n}`,
@@ -150,6 +152,10 @@ const eu: Seccion = {
     capitan: "Kapitaina",
     desempate: "Berdinketa badago, zure jokalarien benetako puntuen batura erabakitzen du.",
     participantes: (n: number) => `${n} parte-hartzaile`,
+    sinPlantilla: "Ez du plantillarik liga honetan",
+    // "Taldea: X" y no "X-rekin": el sufijo cambia según cómo acabe el nombre del equipo.
+    juegaCon: (equipo: string) => `Taldea: ${equipo}`,
+    soloIndependientes: "Talderik gabe",
   },
 };
 

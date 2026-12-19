@@ -79,7 +79,8 @@ export function useBorradorReyes(estado: ReyesEstado, onGuardada: () => Promise<
     if (elegidos.length === 0) return setMsg({ ok: false, texto: p.falta.jugadores });
     if (!capitan) return setMsg({ ok: false, texto: p.falta.capitan });
     setGuardando(true);
-    const res = await guardarPlantillaReyes(supabase, equipoId, elegidos, capitan);
+    // Se guarda en la liga a la que se refiere el estado cargado (0156).
+    const res = await guardarPlantillaReyes(supabase, equipoId, elegidos, capitan, estado.ligaId);
     setGuardando(false);
     if (res.ok) {
       setMsg({ ok: true, texto: p.guardada });

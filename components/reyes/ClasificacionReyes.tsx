@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useIdioma } from "@/components/IdiomaProvider";
+import { useGameState } from "@/components/GameStateProvider";
 import { createClient } from "@/lib/supabase/client";
 import {
   fetchReyesClasificacion,
@@ -16,13 +17,24 @@ export default function ClasificacionReyes({ estado, cerrada }: { estado: ReyesE
   const { t } = useIdioma();
   const c = t.reyes.clasificacion;
   const supabase = useMemo(() => createClient(), []);
+  // Liga activa: en una privada solo se ven sus miembros (0156).
+  const { equipo, cargando } = useGameState();
+  const ligaId = cargando ? null : equipo.leagueId || null;
   const [filas, setFilas] = useState<FilaReyes[] | null>(null);
   const [abierto, setAbierto] = useState<string | null>(null);
   const [plantilla, setPlantilla] = useState<PlantillaAjena | { mensaje: string } | null | undefined>(undefined);
 
   useEffect(() => {
-    fetchReyesClasificacion(supabase).then(setFilas);
-  }, [supabase, estado.rondasJugadas, estado.participantes]);
+    // Hasta saber la liga no se pide nada: si no, se vería un momento la general.
+    if (cargando) return;
+    let vigente = true;
+    fetchReyesClasificacion(supabase, ligaId).then((f) => {
+      if (vigente) setFilas(f);
+    });
+    return () => {
+      vigente = false;
+    };
+  }, [supabase, estado.rondasJugadas, estado.participantes, cargando, ligaId]);
 
   async function alternar(userId: string) {
     if (abierto === userId) {
@@ -31,7 +43,7 @@ export default function ClasificacionReyes({ estado, cerrada }: { estado: ReyesE
     }
     setAbierto(userId);
     setPlantilla(undefined);
-    setPlantilla(await fetchReyesPlantilla(supabase, userId));
+    setPlantilla(await fetchReyesPlantilla(supabase, userId, ligaId));
   }
 
   if (filas === null) return <p className="text-sm text-neutral-500">{c.cargando}</p>;
@@ -40,7 +52,9 @@ export default function ClasificacionReyes({ estado, cerrada }: { estado: ReyesE
     <section className="rounded-xl border border-neutral-200 p-4 dark:border-neutral-800">
       <div className="mb-3 flex items-baseline justify-between gap-2">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-500">{c.titulo}</h2>
-        <span className="text-xs text-neutral-500">{c.participantes(filas.length)}</span>
+        <span className="text-xs text-neutral-500">
+          {c.participantes(filas.filter((f) => f.tienePlantilla).length)}
+        </span>
       </div>
       {!cerrada && <p className="mb-3 text-xs text-neutral-500">{c.verCuandoCierre}</p>}
       {filas.length === 0 ? (
@@ -56,11 +70,15 @@ export default function ClasificacionReyes({ estado, cerrada }: { estado: ReyesE
                     {f.nombreManager} {f.esYo && <span className="text-xs text-accent">({c.yo})</span>}
                   </span>
                   <span className="block truncate text-xs text-neutral-500">
-                    {f.equipoNombre ?? t.reyes.info.sinEquipo} · {c.jugadores(f.jugadores)}
+                    {f.tienePlantilla
+                      ? `${f.equipoNombre ? c.juegaCon(f.equipoNombre) : c.soloIndependientes} · ${c.jugadores(f.jugadores)}`
+                      : c.sinPlantilla}
                   </span>
                 </span>
-                <span className="font-bold tabular-nums">{puntosAjedrez(f.puntos)}</span>
-                {(cerrada || f.esYo) && (
+                <span className={`font-bold tabular-nums ${f.tienePlantilla ? "" : "text-neutral-400"}`}>
+                  {puntosAjedrez(f.puntos)}
+                </span>
+                {f.tienePlantilla && (cerrada || f.esYo) && (
                   <button
                     type="button"
                     onClick={() => alternar(f.userId)}

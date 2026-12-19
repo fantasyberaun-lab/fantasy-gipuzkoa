@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useIdioma } from "@/components/IdiomaProvider";
+import { useGameState } from "@/components/GameStateProvider";
 import { createClient } from "@/lib/supabase/client";
 import { fetchReyesEstado, type ReyesEstado } from "@/lib/supabase/reyesQueries";
 import { cuentaAtras } from "@/lib/mundial";
@@ -19,6 +20,9 @@ export default function Reyes() {
   const { t } = useIdioma();
   const r = t.reyes;
   const supabase = useMemo(() => createClient(), []);
+  // La plantilla es por liga (0156): se carga la de la liga activa.
+  const { equipo, cargando } = useGameState();
+  const ligaId = cargando ? null : equipo.leagueId || null;
   // undefined = cargando, null = evento inactivo o error.
   const [estado, setEstado] = useState<ReyesEstado | null | undefined>(undefined);
   const [offset, setOffset] = useState(0); // reloj del servidor - reloj de la pantalla
@@ -26,18 +30,21 @@ export default function Reyes() {
   const [pestana, setPestana] = useState<Pestana>("info");
 
   const cargar = useCallback(async () => {
-    const e = await fetchReyesEstado(supabase);
+    const e = await fetchReyesEstado(supabase, ligaId);
     setEstado(e);
     if (e) setOffset(new Date(e.ahora).getTime() - Date.now());
-  }, [supabase]);
+  }, [supabase, ligaId]);
 
   useEffect(() => {
+    // Hasta saber la liga no se pide nada: si no, se cargaría la plantilla de otra liga.
+    if (cargando) return;
+    setEstado(undefined);
     cargar();
     const id = setInterval(() => {
       if (document.visibilityState === "visible") cargar();
     }, 60 * 1000);
     return () => clearInterval(id);
-  }, [cargar]);
+  }, [cargar, cargando]);
 
   useEffect(() => {
     const id = setInterval(() => setAhora(Date.now()), 1000);
@@ -47,7 +54,9 @@ export default function Reyes() {
   if (estado === undefined) return <p className="text-sm text-neutral-500">{r.cargando}</p>;
   if (estado === null) return <p className="text-sm text-neutral-500">{r.inactivo}</p>;
   return (
+    // key: al cambiar de liga, el borrador empieza de cero con la plantilla de la nueva liga.
     <ReyesVista
+      key={estado.ligaId ?? "sin-liga"}
       estado={estado}
       offset={offset}
       ahora={ahora}
