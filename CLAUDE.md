@@ -196,8 +196,8 @@ hacen a mano desde Admin > Mundial. Requiere 0140 (iconos especiales). El torneo
 
 Evento temporal aparte (V Open Activo de Reyes Beraun Bera, 2 ene 2027, 7 rondas), apagado por defecto. NO toca
 saldos, plantillas ni mercado: tablas `reyes_*`. Mientras está activo (o la cuenta está en modo prueba,
-`reyes_preview`) la pestaña **Reyes** (`/reyes`) SUSTITUYE a Plantilla y es la primera (`ReyesProvider`,
-`TabNav`, `useRedirigirAReyes` en `/plantilla`, como Match en el Mundial). Su clasificación va en
+`reyes_preview`) la pestaña **Reyes** (`/reyes`) SUSTITUYE a Plantilla, es la primera y OCULTA el Mercado (`ReyesProvider`,
+`TabNav`, `useRedirigirAReyes` en `/plantilla` y `/mercado`, como Match en el Mundial). Su clasificación va en
 Clasificación > Actual (`ClasificacionReyesVista`; las ligas pasan a Histórico) y los datos del torneo en
 Torneos (`DatosTorneoReyes`). `/reyes` tiene 3 subpestañas: Información (estrellas, premio por equipos, cómo se
 juega), Fichajes (equipo en cuadrados grandes + lista con buscador/filtros/paginación al estilo Mercado) y Mi

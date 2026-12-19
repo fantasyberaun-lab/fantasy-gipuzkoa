@@ -6,6 +6,7 @@ import { useGameState } from "@/components/GameStateProvider";
 import HistorialPuntosChart from "@/components/HistorialPuntosChart";
 import { useT } from "@/components/IdiomaProvider";
 import { useMundial } from "@/components/MundialProvider";
+import { useReyes } from "@/components/ReyesProvider";
 import { createClient } from "@/lib/supabase/client";
 import { fetchFiltroJugadores, type FiltroJugadores } from "@/lib/supabase/jugadoresQueries";
 import InsigniaEstadoClausula, { estadoClausula } from "@/components/InsigniaEstadoClausula";
@@ -41,6 +42,7 @@ export default function JugadoresPage() {
     useGameState();
   const tj = useT().jugadores;
   const { modoMatch } = useMundial();
+  const { activo: reyesActivo } = useReyes(); // durante Reyes no hay pestaña Mercado
   // Torneos con "Mostrar en la pestaña Jugadores" activado en Admin (0158): en las ligas
   // PRIVADAS solo salen sus inscritos (sin ninguno activado, todos). En la liga pública
   // salen siempre todos. null = aún cargando.
@@ -337,7 +339,7 @@ export default function JugadoresPage() {
                     </p>
                   )}
 
-                  {!jugador.esMiEquipo && jugador.propietario === null && !(esLigaPublica && modoMatch) && (
+                  {!jugador.esMiEquipo && jugador.propietario === null && !reyesActivo && !(esLigaPublica && modoMatch) && (
                     <p className="text-sm text-neutral-500">
                       {tj.libreFichalo}
                     </p>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import ProximoRivalLinea from "@/components/ProximoRival";
 import { useEffect, useMemo, useState } from "react";
 import { useRedirigirAMatch } from "@/components/MundialProvider";
+import { useRedirigirAReyes } from "@/components/ReyesProvider";
 import { useGameState } from "@/components/GameStateProvider";
 import { useT } from "@/components/IdiomaProvider";
 import HistorialPuntosChart from "@/components/HistorialPuntosChart";
@@ -440,9 +441,11 @@ function MercadoConPujas() {
     </div>
   );
 }
-// Durante el evento del Mundial (modo Match) esta pantalla se oculta y se va a /match.
+// Durante el evento del Mundial (modo Match) esta pantalla se oculta y se va a /match, y durante
+// el Torneo de Reyes a /reyes (allí se ficha y se gestiona todo).
 // Nada se borra: al apagar el modo vuelve tal cual.
 export default function MercadoPage() {
   const enMatch = useRedirigirAMatch();
-  return enMatch ? null : <MercadoReal />;
+  const enReyes = useRedirigirAReyes();
+  return enMatch || enReyes ? null : <MercadoReal />;
 }

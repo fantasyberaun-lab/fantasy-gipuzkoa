@@ -98,8 +98,11 @@ export default function TabNav() {
     ? TABS.filter((tab) => tab.href !== "/mercado").map((tab) => (tab.href === "/plantilla" ? TAB_MATCH : tab))
     : TABS;
   // Reyes ocupa el sitio de Plantilla (o de Match), que queda oculta mientras dure el evento.
+  // También se oculta el Mercado: los fichajes del torneo se hacen dentro de Reyes.
   const tabs = reyesActivo
-    ? base.map((tab) => (tab.href === "/plantilla" || tab.href === "/match" ? TAB_REYES : tab))
+    ? base
+        .filter((tab) => tab.href !== "/mercado")
+        .map((tab) => (tab.href === "/plantilla" || tab.href === "/match" ? TAB_REYES : tab))
     : base;
 
   return (

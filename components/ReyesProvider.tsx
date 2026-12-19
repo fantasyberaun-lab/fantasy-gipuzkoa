@@ -56,7 +56,7 @@ export function useReyes(): ReyesContexto {
   return useContext(Contexto);
 }
 
-// Para las pantallas que se ocultan durante el evento (Plantilla): si Reyes está activo, llevan a
+// Para las pantallas que se ocultan durante el evento (Plantilla y Mercado): si Reyes está activo, llevan a
 // /reyes. Devuelve true mientras tanto, para no pintar la pantalla. Igual que useRedirigirAMatch.
 export function useRedirigirAReyes(): boolean {
   const { activo } = useReyes();
