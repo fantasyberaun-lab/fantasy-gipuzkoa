@@ -69,6 +69,7 @@ const es = {
     aciertos: (a: number, j: number) => `${a} de ${j} aciertos`,
     yo: "Tú",
     nota: "Aquí se guardan las ligas ya jugadas en la liga pública y los eventos.",
+    notaPrivada: "Aquí se guardan las temporadas ya jugadas en esta liga.",
   },
 };
 

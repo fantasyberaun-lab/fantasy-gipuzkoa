@@ -65,6 +65,7 @@ const en: Seccion = {
     aciertos: (a: number, j: number) => `${a} of ${j} correct`,
     yo: "You",
     nota: "Past public-league seasons and events are kept here.",
+    notaPrivada: "Past seasons of this league are kept here.",
   },
 };
 

@@ -161,8 +161,15 @@ export interface FilaHistorico {
   esYo: boolean;
 }
 
-export async function fetchHistoricoLista(supabase: Supabase): Promise<ItemHistorico[]> {
-  const { data, error } = await supabase.rpc("historico_clasificaciones");
+// `leagueId`: liga activa. En una privada solo salen sus clasificaciones archivadas; en la
+// pública, las de las ligas públicas y el Mundial (0155).
+export async function fetchHistoricoLista(
+  supabase: Supabase,
+  leagueId: string | null
+): Promise<ItemHistorico[]> {
+  const { data, error } = await supabase.rpc("historico_clasificaciones", {
+    p_league_id: leagueId || null,
+  });
   if (error || !data) return [];
   return (data as any[]).map((f) => ({
     id: f.id,
@@ -174,9 +181,13 @@ export async function fetchHistoricoLista(supabase: Supabase): Promise<ItemHisto
 
 export async function fetchHistoricoClasificacion(
   supabase: Supabase,
-  id: string
+  id: string,
+  leagueId: string | null
 ): Promise<FilaHistorico[]> {
-  const { data, error } = await supabase.rpc("historico_clasificacion", { p_id: id });
+  const { data, error } = await supabase.rpc("historico_clasificacion", {
+    p_id: id,
+    p_league_id: leagueId || null,
+  });
   if (error || !data) return [];
   return (data as any[]).map((f) => ({
     posicion: f.posicion,

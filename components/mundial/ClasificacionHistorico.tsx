@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useIdioma } from "@/components/IdiomaProvider";
+import { useGameState } from "@/components/GameStateProvider";
 import { createClient } from "@/lib/supabase/client";
 import {
   fetchHistoricoClasificacion,
@@ -12,47 +13,53 @@ import {
 
 const PAGINA = 50;
 
-// Selector "Histórico" de la clasificación: las ligas ya jugadas en la liga pública (archivadas
-// por el administrador, 0141) y el Mundial. Solo lectura; no toca los datos de la liga actual.
+// Selector "Histórico" de la clasificación: las ligas ya jugadas (archivadas por el
+// administrador, 0141). En una liga privada, solo las suyas; en la pública, las públicas y el
+// Mundial (0155). Solo lectura; no toca los datos de la liga actual.
 // `fijo`: id de una clasificación concreta (p. ej. "mundial"); sin selector. Lo usa "Actual" durante el evento.
 export default function ClasificacionHistorico({ inicial, fijo }: { inicial?: string | null; fijo?: string }) {
   const { t, locale } = useIdioma();
   const h = t.mundial.historico;
   const supabase = useMemo(() => createClient(), []);
+  // Liga activa: en una privada solo se ven sus clasificaciones archivadas (0155).
+  const { equipo, cargando, esLigaPublica } = useGameState();
+  const ligaId = cargando ? null : equipo.leagueId || null;
   const [lista, setLista] = useState<ItemHistorico[] | null>(null);
   const [elegido, setElegido] = useState<string>(fijo ?? "");
   const [filas, setFilas] = useState<FilaHistorico[] | null>(null);
   const [visibles, setVisibles] = useState(PAGINA);
 
   useEffect(() => {
-    if (fijo) return;
+    // Hasta saber la liga no se pide nada: si no, se vería un momento lo de la pública.
+    if (fijo || cargando) return;
     let vigente = true;
-    fetchHistoricoLista(supabase).then((l) => {
+    setLista(null);
+    fetchHistoricoLista(supabase, ligaId).then((l) => {
       if (!vigente) return;
       setLista(l);
       const preferido = l.find((i) => i.id === inicial) ?? l[0];
-      if (preferido) setElegido(preferido.id);
+      setElegido(preferido ? preferido.id : "");
     });
     return () => {
       vigente = false;
     };
-  }, [supabase, inicial, fijo]);
+  }, [supabase, inicial, fijo, cargando, ligaId]);
 
   // `fijo` manda siempre sobre lo elegido en el selector.
   const idActivo = fijo ?? elegido;
 
   useEffect(() => {
-    if (!idActivo) return;
+    if (!idActivo || cargando) return;
     let vigente = true;
     setFilas(null);
     setVisibles(PAGINA);
-    fetchHistoricoClasificacion(supabase, idActivo).then((f) => {
+    fetchHistoricoClasificacion(supabase, idActivo, ligaId).then((f) => {
       if (vigente) setFilas(f);
     });
     return () => {
       vigente = false;
     };
-  }, [supabase, idActivo]);
+  }, [supabase, idActivo, cargando, ligaId]);
 
   if (!fijo && lista === null) return <p className="text-sm text-neutral-500">{h.cargando}</p>;
   if (!fijo && lista !== null && lista.length === 0)
@@ -64,7 +71,7 @@ export default function ClasificacionHistorico({ inicial, fijo }: { inicial?: st
 
   return (
     <div className="flex flex-col gap-3">
-      {!fijo && <p className="text-xs text-neutral-500">{h.nota}</p>}
+      {!fijo && <p className="text-xs text-neutral-500">{esLigaPublica ? h.nota : h.notaPrivada}</p>}
       {!fijo && lista && (
       <select
         aria-label={h.elegirAria}

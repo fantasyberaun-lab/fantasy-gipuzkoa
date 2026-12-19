@@ -66,6 +66,7 @@ const eu: Seccion = {
     aciertos: (a: number, j: number) => `${j}tik ${a} asmatu`,
     yo: "Zu",
     nota: "Liga publikoan jokatutako ligak eta ekitaldiak hemen gordetzen dira.",
+    notaPrivada: "Liga honetan jokatutako denboraldiak hemen gordetzen dira.",
   },
 };
 
