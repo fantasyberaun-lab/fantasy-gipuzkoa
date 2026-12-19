@@ -3,7 +3,7 @@
 // lecturas públicas.
 
 import type { createClient } from "@/lib/supabase/client";
-import type { Categoria, ResultadoPartida } from "@/lib/types";
+import type { Categoria, PuntosJornada, ResultadoPartida } from "@/lib/types";
 import { calcularEstadisticas, type EstadisticasJugador } from "@/lib/torneos";
 import { gameConfig } from "@/lib/gameConfig";
 import { nombreNatural } from "@/lib/nombres";
@@ -241,26 +241,63 @@ export interface FiltroJugadores {
   filtrar: boolean;
   torneos: string[]; // nombres de lo activado, para la nota de la pestaña
   ids: Set<string>;
-  // Nombres de los torneos sin archivar: en la pestaña solo cuentan sus puntos.
-  // El historial de puntos de cada jugador lleva el nombre del torneo, no su id.
-  torneosActivos: Set<string>;
+  // Puntos de cada jugador SOLO en los torneos sin archivar (en la pestaña Jugadores
+  // solo cuentan esos). Se leen de results: el historial de player_status no dice de
+  // qué torneo es cada jornada. Jugador sin entrada = 0 puntos.
+  puntosActivos: Map<string, PuntosJornada[]>;
+}
+
+const PAGINA_RESULTADOS = 1000; // Supabase corta en 1000 filas por consulta
+
+async function fetchPuntosTorneosActivos(supabase: Supabase): Promise<Map<string, PuntosJornada[]>> {
+  const porJugador = new Map<string, PuntosJornada[]>();
+  const { data: activos } = await supabase
+    .from("tournaments")
+    .select("id, nombre")
+    .is("archivado_en", null);
+  const torneos = (activos ?? []) as { id: string; nombre: string }[];
+  if (torneos.length === 0) return porJugador;
+  const nombrePorId = new Map(torneos.map((t) => [t.id, t.nombre]));
+
+  for (let desde = 0; ; desde += PAGINA_RESULTADOS) {
+    const { data, error } = await supabase
+      .from("results")
+      .select("player_id, puntos_fantasy, matchdays!inner(id, numero, tournament_id)")
+      .in("matchdays.tournament_id", [...nombrePorId.keys()])
+      .range(desde, desde + PAGINA_RESULTADOS - 1);
+    if (error || !data) break;
+    /* eslint-disable @typescript-eslint/no-explicit-any -- fila con relación embebida */
+    for (const r of data as any[]) {
+      const m = Array.isArray(r.matchdays) ? r.matchdays[0] : r.matchdays;
+      if (!m) continue;
+      const lista = porJugador.get(r.player_id) ?? [];
+      lista.push({
+        jornada: m.numero,
+        puntos: Number(r.puntos_fantasy ?? 0),
+        id: m.id,
+        torneo: nombrePorId.get(m.tournament_id) ?? null,
+      });
+      porJugador.set(r.player_id, lista);
+    }
+    /* eslint-enable @typescript-eslint/no-explicit-any */
+    if (data.length < PAGINA_RESULTADOS) break;
+  }
+  for (const lista of porJugador.values()) lista.sort((a, b) => a.jornada - b.jornada);
+  return porJugador;
 }
 
 export async function fetchFiltroJugadores(supabase: Supabase): Promise<FiltroJugadores> {
-  const [visibles, activos] = await Promise.all([
+  const [visibles, puntosActivos] = await Promise.all([
     supabase.rpc("jugadores_visibles"),
-    supabase.from("tournaments").select("nombre").is("archivado_en", null),
+    fetchPuntosTorneosActivos(supabase).catch(() => new Map<string, PuntosJornada[]>()),
   ]);
-  const torneosActivos = new Set(
-    ((activos.data ?? []) as { nombre: string }[]).map((t) => t.nombre)
-  );
   const d = visibles.data as { filtrar?: boolean; torneos?: string[]; ids?: string[] } | null;
   // Si falla (o aún no está la migración), se enseñan todos: mejor eso que una lista vacía.
-  if (visibles.error || !d) return { filtrar: false, torneos: [], ids: new Set(), torneosActivos };
+  if (visibles.error || !d) return { filtrar: false, torneos: [], ids: new Set(), puntosActivos };
   return {
     filtrar: !!d.filtrar,
     torneos: d.torneos ?? [],
     ids: new Set(d.ids ?? []),
-    torneosActivos,
+    puntosActivos,
   };
 }

@@ -13,7 +13,12 @@ import type { Categoria } from "@/lib/types";
 
 const TRAMO_LISTA = 50;
 
-const categoriaPorElo = (elo: number): Categoria => (elo >= 1900 ? 1 : elo >= 1700 ? 2 : 3);
+// Para buscar sin que importen tildes ni eñes: Chess-Results las quita ("Larino",
+// "Munoz") y la gente las escribe ("Lariño", "Muñoz").
+const sinTildes = (s: string) =>
+  s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+const categoriaPorElo =(elo: number): Categoria => (elo >= 1900 ? 1 : elo >= 1700 ? 2 : 3);
 // Cuántos se veían al salir: al volver de la ficha de un jugador se mantienen,
 // para no perder el sitio en la lista.
 let visiblesAlSalir = TRAMO_LISTA;
@@ -63,9 +68,7 @@ export default function JugadoresPage() {
     if (!filtro) return [];
     const lista = filtro.filtrar ? jugadoresLiga.filter((j) => filtro.ids.has(j.id)) : jugadoresLiga;
     return lista.map((j) => {
-      const historialPuntos = j.historialPuntos.filter(
-        (h) => h.torneo != null && filtro.torneosActivos.has(h.torneo)
-      );
+      const historialPuntos = filtro.puntosActivos.get(j.id) ?? [];
       return {
         ...j,
         categoria: Math.min(j.categoria, categoriaPorElo(j.elo)) as Categoria,
@@ -94,13 +97,11 @@ export default function JugadoresPage() {
   >({});
 
   const jugadoresFiltrados = useMemo(() => {
-    const texto = busqueda.trim().toLowerCase();
+    const texto = sinTildes(busqueda.trim());
 
     const filtrados = texto
       ? jugadoresBase.filter(
-          (j) =>
-            j.nombre.toLowerCase().includes(texto) ||
-            j.club.toLowerCase().includes(texto)
+          (j) => sinTildes(j.nombre).includes(texto) || sinTildes(j.club).includes(texto)
         )
       : jugadoresBase;
 
