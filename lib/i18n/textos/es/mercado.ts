@@ -67,6 +67,8 @@ const es = {
   soloAsequibles: "Solo los que puedo pagar",
   sinJugadoresLiga: "Todavía no hay jugadores cargados en la liga.",
   sinCoincidenciasFiltros: "No hay jugadores que coincidan con los filtros.",
+  sinTorneosEnJuego:
+    "Ahora mismo no hay ningún torneo en juego. Los jugadores aparecerán aquí cuando empiece el siguiente.",
   plantillaLlena: (max: number) =>
     `Tu plantilla ya tiene los ${max} jugadores permitidos: vende a alguno primero.`,
   teFaltan: (falta: number) => `Te faltan ${falta} M para poder ficharlo.`,

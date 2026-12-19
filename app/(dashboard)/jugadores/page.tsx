@@ -9,16 +9,10 @@ import { useMundial } from "@/components/MundialProvider";
 import { createClient } from "@/lib/supabase/client";
 import { fetchFiltroJugadores, type FiltroJugadores } from "@/lib/supabase/jugadoresQueries";
 import InsigniaEstadoClausula, { estadoClausula } from "@/components/InsigniaEstadoClausula";
-import type { Categoria } from "@/lib/types";
+import { categoriaVisible, sinTildes } from "@/lib/categorias";
 
 const TRAMO_LISTA = 50;
 
-// Para buscar sin que importen tildes ni eñes: Chess-Results las quita ("Larino",
-// "Munoz") y la gente las escribe ("Lariño", "Muñoz").
-const sinTildes = (s: string) =>
-  s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-
-const categoriaPorElo =(elo: number): Categoria => (elo >= 1900 ? 1 : elo >= 1700 ? 2 : 3);
 // Cuántos se veían al salir: al volver de la ficha de un jugador se mantienen,
 // para no perder el sitio en la lista.
 let visiblesAlSalir = TRAMO_LISTA;
@@ -47,8 +41,9 @@ export default function JugadoresPage() {
     useGameState();
   const tj = useT().jugadores;
   const { modoMatch } = useMundial();
-  // Torneos con "Mostrar en la pestaña Jugadores" activado en Admin (0158): solo sus inscritos.
-  // Sin ninguno activado, todos. null = aún cargando.
+  // Torneos con "Mostrar en la pestaña Jugadores" activado en Admin (0158): en las ligas
+  // PRIVADAS solo salen sus inscritos (sin ninguno activado, todos). En la liga pública
+  // salen siempre todos. null = aún cargando.
   const [filtro, setFiltro] = useState<FiltroJugadores | null>(null);
   useEffect(() => {
     let vigente = true;
@@ -60,23 +55,24 @@ export default function JugadoresPage() {
     };
   }, []);
   // En esta pestaña:
-  //  - Categoría por Elo (+1900 = 1ª, +1700 = 2ª, resto 3ª), sin bajar nunca a quien ya
-  //    esté en una superior. Se calcula aquí y no en la base de datos para que valga
-  //    también para los jugadores que se vayan dando de alta (p. ej. desde Reyes).
+  //  - Categoría por Elo (lib/categorias.ts), sin bajar nunca a quien ya esté en una superior.
   //  - Solo cuentan los puntos de los torneos sin archivar.
   const jugadoresBase = useMemo(() => {
     if (!filtro) return [];
-    const lista = filtro.filtrar ? jugadoresLiga.filter((j) => filtro.ids.has(j.id)) : jugadoresLiga;
+    const lista =
+      filtro.filtrar && !esLigaPublica
+        ? jugadoresLiga.filter((j) => filtro.ids.has(j.id))
+        : jugadoresLiga;
     return lista.map((j) => {
       const historialPuntos = filtro.puntosActivos.get(j.id) ?? [];
       return {
         ...j,
-        categoria: Math.min(j.categoria, categoriaPorElo(j.elo)) as Categoria,
+        categoria: categoriaVisible(j),
         historialPuntos,
         puntosTotales: historialPuntos.reduce((s, h) => s + h.puntos, 0),
       };
     });
-  }, [filtro, jugadoresLiga]);
+  }, [filtro, jugadoresLiga, esLigaPublica]);
 
   const [seleccionadoId, setSeleccionadoId] = useState<string | null>(null);
   const [montoOferta, setMontoOferta] = useState("");

@@ -64,6 +64,8 @@ const en: Seccion = {
   soloAsequibles: "Only ones I can afford",
   sinJugadoresLiga: "No players have been loaded into the league yet.",
   sinCoincidenciasFiltros: "No players match the filters.",
+  sinTorneosEnJuego:
+    "There's no tournament in play right now. Players will show up here when the next one starts.",
   plantillaLlena: (max: number) =>
     `Your squad already has the ${max} players allowed: sell one first.`,
   teFaltan: (falta: number) => `You need ${falta} M more to sign this player.`,

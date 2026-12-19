@@ -123,7 +123,7 @@ export function fetchInscripcionesTodas(supabase: Supabase): Promise<any[]> {
   return leerTodo((d, h) =>
     supabase
       .from("tournament_players")
-      .select("player_id, tournaments (id, nombre)")
+      .select("player_id, tournaments (id, nombre, archivado_en)")
       .order("tournament_id")
       .order("player_id")
       .range(d, h)
@@ -170,7 +170,7 @@ export async function fetchMiPlantilla(
         })
       : supabase
           .from("tournament_players")
-          .select("player_id, tournaments (id, nombre)")
+          .select("player_id, tournaments (id, nombre, archivado_en)")
           .in("player_id", playerIds),
     // Jugadores puestos a la venta y oferta de la máquina (ligas privadas, 0101).
     // Sin la migración la tabla no existe: data llega null y no hay ninguno en venta.
@@ -268,11 +268,17 @@ export async function fetchMiPlantilla(
 // Filas de tournament_players con su torneo -> torneos de cada jugador.
 function agruparTorneosPorJugador(
   inscripciones: unknown[] | null
-): Map<string, { id: string; nombre: string }[]> {
-  const porJugador = new Map<string, { id: string; nombre: string }[]>();
+): Map<string, { id: string; nombre: string; archivado: boolean }[]> {
+  const porJugador = new Map<string, { id: string; nombre: string; archivado: boolean }[]>();
   for (const i of (inscripciones ?? []) as any[]) {
     const lista = porJugador.get(i.player_id) ?? [];
-    if (i.tournaments) lista.push({ id: i.tournaments.id, nombre: i.tournaments.nombre });
+    if (i.tournaments) {
+      lista.push({
+        id: i.tournaments.id,
+        nombre: i.tournaments.nombre,
+        archivado: !!i.tournaments.archivado_en,
+      });
+    }
     porJugador.set(i.player_id, lista);
   }
   return porJugador;
@@ -364,7 +370,7 @@ export async function fetchMercado(
         })
       : supabase
           .from("tournament_players")
-          .select("player_id, tournaments (id, nombre)")
+          .select("player_id, tournaments (id, nombre, archivado_en)")
           .in("player_id", playerIds),
   ]);
   const torneosPorJugador = agruparTorneosPorJugador(inscripciones);

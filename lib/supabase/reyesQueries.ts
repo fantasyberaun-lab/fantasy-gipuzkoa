@@ -1,5 +1,8 @@
 import type { createClient } from "@/lib/supabase/client";
 import { nombreNatural } from "@/lib/nombres";
+import { categoriaVisible } from "@/lib/categorias";
+import { URL_CHESS_RESULTS_REYES } from "@/lib/reyes";
+import type { Categoria } from "@/lib/types";
 
 type Supabase = ReturnType<typeof createClient>;
 
@@ -332,6 +335,99 @@ function aRespuesta(error: unknown, data: any): RespuestaAdmin {
 export async function adminReyesMostrarEnJugadores(supabase: Supabase, mostrar: boolean): Promise<RespuestaAdmin> {
   const { data, error } = await supabase.rpc("admin_reyes_mostrar_en_jugadores", { p_mostrar: mostrar });
   return aRespuesta(error, data);
+}
+
+// Nombre del torneo del fantasy que se crea con los inscritos del Open de Reyes. Con él se
+// reconoce si ya existe, para que el botón se pueda pulsar otra vez (añade a los que falten).
+export const NOMBRE_TORNEO_REYES_FANTASY = "V Open Activo de Reyes Beraun Bera";
+
+// Da de alta el Open de Reyes como torneo NORMAL del fantasy, para que sus inscritos salgan en
+// el Mercado y se puedan fichar (fichar_jugador exige estar en tournament_players y activo):
+//  1. Crea el torneo si no existe (sin archivar). Ojo: crear un torneo manda un aviso push a todos.
+//  2. Inscribe en tournament_players a los inscritos de Reyes enlazados a `players` que falten.
+//  3. Activa a los que estaban inactivos (se dieron de alta desde la carga de Reyes) y les sube
+//     la categoría según su Elo (lib/categorias.ts), sin bajar a nadie: la categoría guardada es la
+//     que cuenta para las reglas (máximo de 3ª), y estaban todos en 3ª.
+// Los menores externos de Reyes no están en `players`: no entran (siguen solo en la pestaña Reyes).
+// Solo root (RLS de tournaments, tournament_players y players).
+export async function adminReyesCrearTorneoFantasy(
+  supabase: Supabase,
+  jugadores: { playerId: string; elo: number | null }[]
+): Promise<RespuestaAdmin> {
+  const fallo = (e: { message?: string } | null, paso: string): RespuestaAdmin => ({
+    ok: false,
+    mensaje: `No se pudo ${paso}${e?.message ? `: ${e.message}` : "."}`,
+  });
+  if (jugadores.length === 0) {
+    return { ok: false, mensaje: "No hay inscritos enlazados a jugadores del juego. Carga antes la lista." };
+  }
+
+  // 1. Torneo
+  const { data: existente, error: eBuscar } = await supabase
+    .from("tournaments")
+    .select("id")
+    .eq("nombre", NOMBRE_TORNEO_REYES_FANTASY)
+    .is("archivado_en", null)
+    .maybeSingle();
+  if (eBuscar) return fallo(eBuscar, "buscar el torneo");
+  let torneoId = (existente as { id: string } | null)?.id ?? null;
+  const creado = !torneoId;
+  if (!torneoId) {
+    const { data, error } = await supabase
+      .from("tournaments")
+      .insert({
+        nombre: NOMBRE_TORNEO_REYES_FANTASY,
+        organizador: "Beraun Bera X.T.",
+        provincia: "Gipuzkoa",
+        pais: "España",
+        fecha_inicio: "2027-01-02",
+        fecha_fin: "2027-01-02",
+        numero_rondas: 7,
+        sistema: "Sistema suizo",
+        computo_elo: "FIDE",
+        web_url: URL_CHESS_RESULTS_REYES,
+      })
+      .select("id")
+      .single();
+    if (error || !data) return fallo(error, "crear el torneo");
+    torneoId = (data as { id: string }).id;
+  }
+
+  // 2. Inscripciones que falten
+  const { data: yaInscritos, error: eInscritos } = await supabase
+    .from("tournament_players")
+    .select("player_id")
+    .eq("tournament_id", torneoId);
+  if (eInscritos) return fallo(eInscritos, "leer los inscritos del torneo");
+  const ya = new Set(((yaInscritos ?? []) as { player_id: string }[]).map((r) => r.player_id));
+  const nuevos = jugadores.filter((j) => !ya.has(j.playerId));
+  if (nuevos.length > 0) {
+    const { error } = await supabase
+      .from("tournament_players")
+      .insert(nuevos.map((j) => ({ tournament_id: torneoId, player_id: j.playerId })));
+    if (error) return fallo(error, "inscribir a los jugadores");
+  }
+
+  // 3. Activar a los inactivos y subirles la categoría por Elo
+  const ids = jugadores.map((j) => j.playerId);
+  const { data: inactivos, error: eInactivos } = await supabase
+    .from("players")
+    .select("id, categoria, elo")
+    .in("id", ids)
+    .eq("activo", false);
+  if (eInactivos) return fallo(eInactivos, "leer los jugadores inactivos");
+  let activados = 0;
+  for (const p of (inactivos ?? []) as { id: string; categoria: string; elo: number }[]) {
+    const categoria = categoriaVisible({ categoria: Number(p.categoria) as Categoria, elo: p.elo });
+    const { error } = await supabase
+      .from("players")
+      .update({ activo: true, categoria: String(categoria) })
+      .eq("id", p.id);
+    if (error) return fallo(error, "activar a los jugadores");
+    activados++;
+  }
+
+  return { ok: true, datos: { creado, inscritos: nuevos.length, activados } };
 }
 
 export interface AjustesReyes {

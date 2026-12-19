@@ -8,6 +8,8 @@ import {
   adminReyesImportarJugadores,
   adminReyesJugadorEditar,
   adminReyesMostrarEnJugadores,
+  adminReyesCrearTorneoFantasy,
+  NOMBRE_TORNEO_REYES_FANTASY,
   adminReyesPendientesFide,
   adminReyesRecalcularPrecios,
   adminReyesResultadosRonda,
@@ -341,6 +343,36 @@ export default function AdminReyesPage() {
           />
           Mostrar los {d.jugadores.filter((j) => j.inscrito && j.playerId).length} inscritos en la pestaña Jugadores
         </label>
+
+        {/* Da de alta el Open como torneo normal del fantasy: sus inscritos salen en el Mercado y se
+            pueden fichar. Se puede volver a pulsar tras recargar la lista (añade a los que falten). */}
+        <div className="mt-4 rounded-lg border border-neutral-200 p-3 dark:border-neutral-800">
+          <p className="text-sm font-medium">Torneo del fantasy (Mercado)</p>
+          <p className="mt-1 text-xs text-neutral-500">
+            Crea «{NOMBRE_TORNEO_REYES_FANTASY}» en Torneos con los inscritos (los menores externos no entran) y
+            activa a los que estaban ocultos, con su categoría según el Elo. Así salen en el Mercado y se pueden
+            fichar. Al crearlo se manda un aviso a todos. Los puntos del fantasy normal salen de los resultados que
+            importes en Admin &gt; Resultados para este torneo (aparte de los de Reyes).
+          </p>
+          <button
+            type="button"
+            className={`${BOTON} mt-2`}
+            disabled={trabajando}
+            onClick={() => {
+              const jugadores = d.jugadores
+                .filter((j) => j.inscrito && j.playerId)
+                .map((j) => ({ playerId: j.playerId as string, elo: j.elo }));
+              ejecutar(
+                () => adminReyesCrearTorneoFantasy(supabase, jugadores),
+                (r) =>
+                  `${r.creado ? "Torneo creado" : "Torneo actualizado"}: ${r.inscritos} inscritos nuevos y ${r.activados} jugadores activados.`,
+                `¿Meter a los ${jugadores.length} inscritos de Reyes en el Mercado? Se crea (o actualiza) el torneo «${NOMBRE_TORNEO_REYES_FANTASY}» y, si es nuevo, se avisa a todos los usuarios.`
+              );
+            }}
+          >
+            Meter a los inscritos en el Mercado
+          </button>
+        </div>
       </Seccion>
 
       <Seccion

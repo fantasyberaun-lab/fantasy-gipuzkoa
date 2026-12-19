@@ -117,7 +117,9 @@ export interface JugadorLiga extends Jugador {
   // liga pública (false = no se puede fichar; undefined se trata como true).
   inscrito?: boolean;
   // Torneos en los que está inscrito (para filtrar el mercado por torneo).
-  torneos?: { id: string; nombre: string }[];
+  // archivado: el torneo ya terminó (el mercado de la liga pública solo enseña
+  // a quien juega alguno sin archivar).
+  torneos?: { id: string; nombre: string; archivado?: boolean }[];
   proximosRivales?: ProximoRival[];
   historialPuntos: PuntosJornada[];
 }
@@ -128,7 +130,9 @@ export interface MercadoDelDia extends Jugador {
   historialPuntos: PuntosJornada[];
   numeroPujas: number;
   // Torneos en los que está inscrito (para filtrar el mercado por torneo).
-  torneos?: { id: string; nombre: string }[];
+  // archivado: el torneo ya terminó (el mercado de la liga pública solo enseña
+  // a quien juega alguno sin archivar).
+  torneos?: { id: string; nombre: string; archivado?: boolean }[];
   proximosRivales?: ProximoRival[];
 }
 

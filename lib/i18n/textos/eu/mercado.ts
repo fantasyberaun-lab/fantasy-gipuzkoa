@@ -65,6 +65,8 @@ const eu: Seccion = {
   soloAsequibles: "Ordain ditzakedanak bakarrik",
   sinJugadoresLiga: "Oraindik ez dago jokalaririk kargatuta ligan.",
   sinCoincidenciasFiltros: "Ez dago iragazkiekin bat datorren jokalaririk.",
+  sinTorneosEnJuego:
+    "Une honetan ez dago txapelketarik jokoan. Jokalariak hurrengoa hasten denean agertuko dira hemen.",
   plantillaLlena: (max: number) =>
     `Zure plantillak baimendutako ${max} jokalariak ditu dagoeneko: saldu bat lehenik.`,
   teFaltan: (falta: number) => `${falta} M falta zaizkizu fitxatu ahal izateko.`,

@@ -9,6 +9,7 @@ import HistorialPuntosChart from "@/components/HistorialPuntosChart";
 import SelectorTorneo, { juegaTorneo } from "@/components/SelectorTorneo";
 import { useReglasJuego } from "@/lib/reglasJuego";
 import { redondear2 } from "@/lib/saldo";
+import { categoriaVisible, sinTildes } from "@/lib/categorias";
 
 // Mercado de la liga pública "todos contra todos": todos los jugadores están
 // siempre disponibles, cualquiera puede tener al mismo jugador, y comprar o
@@ -44,14 +45,26 @@ export default function MercadoPublico() {
   );
   const plantillaCompleta = squad.length >= maxPlantilla;
 
-  const jugadoresFiltrados = useMemo(() => {
-    const texto = busqueda.trim().toLowerCase();
+  // Solo los torneos sin archivar: con ellos se filtra quién sale y el desplegable de torneo.
+  // La categoría que se enseña, filtra y ordena es la de lib/categorias.ts (por Elo).
+  const jugadoresEnJuego = useMemo(
+    () =>
+      jugadoresLiga.map((j) => ({
+        ...j,
+        categoria: categoriaVisible(j),
+        torneos: (j.torneos ?? []).filter((tor) => !tor.archivado),
+      })),
+    [jugadoresLiga]
+  );
 
-    const filtrados = jugadoresLiga.filter((j) => {
+  const jugadoresFiltrados = useMemo(() => {
+    const texto = sinTildes(busqueda.trim());
+
+    const filtrados = jugadoresEnJuego.filter((j) => {
       if (!j.activo) return false;
-      // Solo salen en el mercado los inscritos en algún torneo; los que ya
+      // Solo salen en el mercado los que juegan algún torneo sin archivar; los que ya
       // tienes en plantilla se quedan para poder venderlos.
-      if (j.inscrito === false && !idsMiPlantilla.has(j.id)) return false;
+      if (j.torneos.length === 0 && !idsMiPlantilla.has(j.id)) return false;
       if (vista === "mios" && !idsMiPlantilla.has(j.id)) return false;
       if (categoria !== "todas" && String(j.categoria) !== categoria) return false;
       if (!juegaTorneo(j, torneo)) return false;
@@ -59,9 +72,7 @@ export default function MercadoPublico() {
         return false;
       }
       if (texto) {
-        return (
-          j.nombre.toLowerCase().includes(texto) || j.club.toLowerCase().includes(texto)
-        );
+        return sinTildes(j.nombre).includes(texto) || sinTildes(j.club).includes(texto);
       }
       return true;
     });
@@ -82,11 +93,13 @@ export default function MercadoPublico() {
     } else if (orden === "nombre") {
       filtrados.sort(porNombre);
     } else if (orden === "categoria") {
-      filtrados.sort((a, b) => a.categoria - b.categoria || porNombre(a, b));
+      filtrados.sort(
+        (a, b) => a.categoria - b.categoria || b.valorMercado - a.valorMercado || porNombre(a, b)
+      );
     }
 
     return filtrados;
-  }, [jugadoresLiga, busqueda, categoria, torneo, vista, orden, soloAsequibles, idsMiPlantilla, saldoFuturo]);
+  }, [jugadoresEnJuego, busqueda, categoria, torneo, vista, orden, soloAsequibles, idsMiPlantilla, saldoFuturo]);
 
   const jugadoresMostrados = jugadoresFiltrados.slice(0, visibles);
 
@@ -184,7 +197,7 @@ export default function MercadoPublico() {
 
       <div className="flex flex-wrap items-center gap-2">
         <SelectorTorneo
-          jugadores={jugadoresLiga}
+          jugadores={jugadoresEnJuego}
           value={torneo}
           onChange={(id) => cambiarFiltro(() => setTorneo(id))}
         />
@@ -225,7 +238,9 @@ export default function MercadoPublico() {
         <p className="py-6 text-center text-sm text-neutral-500">
           {jugadoresLiga.length === 0
             ? t.mercado.sinJugadoresLiga
-            : t.mercado.sinCoincidenciasFiltros}
+            : jugadoresEnJuego.every((j) => j.torneos.length === 0)
+              ? t.mercado.sinTorneosEnJuego
+              : t.mercado.sinCoincidenciasFiltros}
         </p>
       )}
 
