@@ -8,6 +8,7 @@ import { ChatProvider } from "@/components/ChatProvider";
 import EnlacesLegales from "@/components/legal/EnlacesLegales";
 import BotonMinijuegos from "@/components/BotonMinijuegos";
 import ResumenSemanal from "@/components/ResumenSemanal";
+import AvisoPushInicial from "@/components/AvisoPushInicial";
 import { MundialProvider } from "@/components/MundialProvider";
 import { ReyesProvider } from "@/components/ReyesProvider";
 
@@ -36,6 +37,7 @@ export default function DashboardLayout({
           <TabNav />
           <BotonMinijuegos />
           <ResumenSemanal />
+          <AvisoPushInicial />
 
           <main className="mt-6">{children}</main>
 

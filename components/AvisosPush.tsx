@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useT } from "@/components/IdiomaProvider";
-import { VAPID_PUBLICA, base64UrlAUint8Array, soportaPush } from "@/lib/push";
+import { activarPush, estadoPush } from "@/lib/push";
 
 type Estado =
   | "comprobando"
@@ -26,70 +26,17 @@ export default function AvisosPush() {
 
   useEffect(() => {
     let vivo = true;
-    (async () => {
-      if (!soportaPush()) return vivo && setEstado("no-soportado");
-      if (!VAPID_PUBLICA) return vivo && setEstado("sin-config");
-      if (Notification.permission === "denied") return vivo && setEstado("bloqueado");
-      try {
-        const reg = await navigator.serviceWorker.getRegistration();
-        const sub = reg ? await reg.pushManager.getSubscription() : null;
-        if (vivo) setEstado(sub ? "activado" : "listo");
-      } catch {
-        if (vivo) setEstado("listo");
-      }
-    })();
+    estadoPush().then((e) => {
+      if (vivo) setEstado(e);
+    });
     return () => {
       vivo = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function activar() {
     setEstado("trabajando");
-    try {
-      const permiso = await Notification.requestPermission();
-      if (permiso !== "granted") {
-        setEstado(permiso === "denied" ? "bloqueado" : "listo");
-        return;
-      }
-
-      const reg = await navigator.serviceWorker.ready;
-      const sub =
-        (await reg.pushManager.getSubscription()) ??
-        (await reg.pushManager.subscribe({
-          userVisibleOnly: true,
-          // Cast explícito: según la versión exacta de TypeScript que resuelva
-          // el rango "^5.5.3" del proyecto, el genérico por defecto de
-          // Uint8Array cambia (ArrayBufferLike vs ArrayBuffer) y puede no
-          // encajar con el tipo BufferSource que pide esta API del navegador,
-          // aunque en tiempo de ejecución siempre es un ArrayBuffer normal.
-          applicationServerKey: base64UrlAUint8Array(VAPID_PUBLICA) as BufferSource,
-        }));
-
-      const { data: auth } = await supabase.auth.getUser();
-      const userId = auth.user?.id;
-      if (!userId) {
-        setEstado("error");
-        return;
-      }
-
-      const json = sub.toJSON();
-      const keys = (json.keys ?? {}) as { p256dh?: string; auth?: string };
-      const { error } = await supabase.from("push_suscripciones").upsert(
-        {
-          user_id: userId,
-          endpoint: json.endpoint,
-          p256dh: keys.p256dh,
-          auth: keys.auth,
-          user_agent: navigator.userAgent,
-          usada_en: new Date().toISOString(),
-        },
-        { onConflict: "endpoint" }
-      );
-      setEstado(error ? "error" : "activado");
-    } catch {
-      setEstado("error");
-    }
+    setEstado(await activarPush(supabase));
   }
 
   async function desactivar() {

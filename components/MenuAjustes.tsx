@@ -258,11 +258,10 @@ function VistaLegal({ onNavegar }: { onNavegar: () => void }) {
 function Creditos() {
   const t = useT();
   return (
-    <p className="mt-4 border-t border-neutral-200 pt-3 text-center text-xs leading-relaxed text-neutral-500 dark:border-neutral-800">
-      {t.ajustes.creadoPor}{" "}
-      <span className="font-semibold text-neutral-700 dark:text-neutral-300">{t.ajustes.creadores}</span>
+    <p className="mt-1 border-t border-neutral-200/70 pt-2 text-center text-[10px] leading-snug text-neutral-400 dark:border-neutral-800/70 dark:text-neutral-500">
+      {t.ajustes.creadoPor} {t.ajustes.creadores}, {t.ajustes.enColaboracion}.
       <br />
-      {t.ajustes.enColaboracion}
+      {t.ajustes.ideas} {t.ajustes.colaboradores}
     </p>
   );
 }
@@ -367,7 +366,11 @@ export default function MenuAjustes() {
           </div>
         </div>
 
-        <div className="overflow-y-auto p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-4">
+        <div
+          className={`overflow-y-auto p-4 ${
+            vista === "inicio" ? "pb-2" : "pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-4"
+          }`}
+        >
           {vista === "inicio" && (
             <div className="flex flex-col gap-2">
               <Fila
@@ -424,8 +427,6 @@ export default function MenuAjustes() {
               >
                 {t.ajustes.eliminarCuenta}
               </button>
-
-              <Creditos />
             </div>
           )}
 
@@ -443,6 +444,14 @@ export default function MenuAjustes() {
             <EliminarCuentaConfirmacion onCancelar={() => setVista("inicio")} />
           )}
         </div>
+
+        {/* Créditos fijos abajo, fuera de la zona con scroll: así se ven al abrir el
+            menú sin tener que bajar. */}
+        {vista === "inicio" && (
+          <div className="shrink-0 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:pb-3">
+            <Creditos />
+          </div>
+        )}
       </div>
     </div>
   );
