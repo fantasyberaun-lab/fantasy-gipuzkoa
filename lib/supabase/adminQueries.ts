@@ -591,6 +591,21 @@ export async function archivarTorneoDB(
   return { ok: true };
 }
 
+// Interruptor "Mostrar en la pestaña Jugadores": si algún torneo lo tiene, la pestaña enseña solo
+// a los inscritos de los torneos activados (0158). Solo root puede actualizar tournaments (RLS).
+export async function mostrarTorneoEnJugadoresDB(
+  supabase: Supabase,
+  id: string,
+  mostrar: boolean
+): Promise<ResultadoAccion> {
+  const { error } = await supabase
+    .from("tournaments")
+    .update({ mostrar_en_jugadores: mostrar })
+    .eq("id", id);
+  if (error) return { ok: false, mensaje: error.message };
+  return { ok: true };
+}
+
 // ---------- Emparejamientos publicados (ver 0051_emparejamientos_publicados.sql) ----------
 
 export interface EmparejamientoPublicable {

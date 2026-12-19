@@ -1,14 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useGameState } from "@/components/GameStateProvider";
 import HistorialPuntosChart from "@/components/HistorialPuntosChart";
 import { useT } from "@/components/IdiomaProvider";
 import { useMundial } from "@/components/MundialProvider";
+import { createClient } from "@/lib/supabase/client";
+import { fetchFiltroJugadores, type FiltroJugadores } from "@/lib/supabase/jugadoresQueries";
 import InsigniaEstadoClausula, { estadoClausula } from "@/components/InsigniaEstadoClausula";
+import type { Categoria } from "@/lib/types";
 
 const TRAMO_LISTA = 50;
+
+const categoriaPorElo = (elo: number): Categoria => (elo >= 1900 ? 1 : elo >= 1700 ? 2 : 3);
 // Cuántos se veían al salir: al volver de la ficha de un jugador se mantienen,
 // para no perder el sitio en la lista.
 let visiblesAlSalir = TRAMO_LISTA;
@@ -37,6 +42,38 @@ export default function JugadoresPage() {
     useGameState();
   const tj = useT().jugadores;
   const { modoMatch } = useMundial();
+  // Torneos con "Mostrar en la pestaña Jugadores" activado en Admin (0158): solo sus inscritos.
+  // Sin ninguno activado, todos. null = aún cargando.
+  const [filtro, setFiltro] = useState<FiltroJugadores | null>(null);
+  useEffect(() => {
+    let vigente = true;
+    fetchFiltroJugadores(createClient()).then((f) => {
+      if (vigente) setFiltro(f);
+    });
+    return () => {
+      vigente = false;
+    };
+  }, []);
+  // En esta pestaña:
+  //  - Categoría por Elo (+1900 = 1ª, +1700 = 2ª, resto 3ª), sin bajar nunca a quien ya
+  //    esté en una superior. Se calcula aquí y no en la base de datos para que valga
+  //    también para los jugadores que se vayan dando de alta (p. ej. desde Reyes).
+  //  - Solo cuentan los puntos de los torneos sin archivar.
+  const jugadoresBase = useMemo(() => {
+    if (!filtro) return [];
+    const lista = filtro.filtrar ? jugadoresLiga.filter((j) => filtro.ids.has(j.id)) : jugadoresLiga;
+    return lista.map((j) => {
+      const historialPuntos = j.historialPuntos.filter(
+        (h) => h.torneo != null && filtro.torneosActivos.has(h.torneo)
+      );
+      return {
+        ...j,
+        categoria: Math.min(j.categoria, categoriaPorElo(j.elo)) as Categoria,
+        historialPuntos,
+        puntosTotales: historialPuntos.reduce((s, h) => s + h.puntos, 0),
+      };
+    });
+  }, [filtro, jugadoresLiga]);
 
   const [seleccionadoId, setSeleccionadoId] = useState<string | null>(null);
   const [montoOferta, setMontoOferta] = useState("");
@@ -49,7 +86,7 @@ export default function JugadoresPage() {
       visiblesAlSalir = typeof valor === "function" ? valor(v) : valor;
       return visiblesAlSalir;
     });
-  const [orden, setOrden] = useState<Orden>("puntos");
+  const [orden, setOrden] = useState<Orden>("valor-desc");
   const [enviando, setEnviando] = useState(false);
   const [puntosAbiertoId, setPuntosAbiertoId] = useState<string | null>(null);
   const [mensajePorJugador, setMensajePorJugador] = useState<
@@ -60,12 +97,12 @@ export default function JugadoresPage() {
     const texto = busqueda.trim().toLowerCase();
 
     const filtrados = texto
-      ? jugadoresLiga.filter(
+      ? jugadoresBase.filter(
           (j) =>
             j.nombre.toLowerCase().includes(texto) ||
             j.club.toLowerCase().includes(texto)
         )
-      : jugadoresLiga;
+      : jugadoresBase;
 
     const copia = [...filtrados];
 
@@ -74,7 +111,7 @@ export default function JugadoresPage() {
     } else if (orden === "nombre") {
       copia.sort((a, b) => a.nombre.localeCompare(b.nombre));
     } else if (orden === "categoria") {
-      copia.sort((a, b) => a.categoria - b.categoria || a.nombre.localeCompare(b.nombre));
+      copia.sort((a, b) => a.categoria - b.categoria || b.valorMercado - a.valorMercado || a.nombre.localeCompare(b.nombre));
     } else if (orden === "valor-desc") {
       copia.sort((a, b) => b.valorMercado - a.valorMercado || a.nombre.localeCompare(b.nombre));
     } else if (orden === "valor-asc") {
@@ -90,9 +127,10 @@ export default function JugadoresPage() {
     }
 
     return copia;
-  }, [busqueda, orden, jugadoresLiga]);
+  }, [busqueda, orden, jugadoresBase]);
 
-  if (cargando) {
+  // Se espera al filtro: si no, se vería un momento la lista entera.
+  if (cargando || filtro === null) {
     return <p className="text-sm text-neutral-500">{tj.cargando}</p>;
   }
 
@@ -199,7 +237,7 @@ export default function JugadoresPage() {
 
       {jugadoresFiltrados.length === 0 && (
         <p className="py-6 text-center text-sm text-neutral-500">
-          {jugadoresLiga.length === 0
+          {jugadoresBase.length === 0
             ? tj.sinJugadoresLiga
             : tj.sinCoincidencias(busqueda)}
         </p>

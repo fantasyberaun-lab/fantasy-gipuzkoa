@@ -249,7 +249,21 @@ function VistaLegal({ onNavegar }: { onNavegar: () => void }) {
       <p className="mt-3 text-center text-xs text-neutral-500">
         {RESPONSABLE.aplicacion} · {RESPONSABLE.nombreComercial}
       </p>
+      <Creditos />
     </div>
+  );
+}
+
+// Autoría del juego: al pie del menú de ajustes y de "Legal".
+function Creditos() {
+  const t = useT();
+  return (
+    <p className="mt-4 border-t border-neutral-200 pt-3 text-center text-xs leading-relaxed text-neutral-500 dark:border-neutral-800">
+      {t.ajustes.creadoPor}{" "}
+      <span className="font-semibold text-neutral-700 dark:text-neutral-300">{t.ajustes.creadores}</span>
+      <br />
+      {t.ajustes.enColaboracion}
+    </p>
   );
 }
 
@@ -410,6 +424,8 @@ export default function MenuAjustes() {
               >
                 {t.ajustes.eliminarCuenta}
               </button>
+
+              <Creditos />
             </div>
           )}
 

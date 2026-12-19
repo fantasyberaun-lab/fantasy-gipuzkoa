@@ -6,6 +6,7 @@ import type { createClient } from "@/lib/supabase/client";
 import type { Categoria, ResultadoPartida } from "@/lib/types";
 import { calcularEstadisticas, type EstadisticasJugador } from "@/lib/torneos";
 import { gameConfig } from "@/lib/gameConfig";
+import { nombreNatural } from "@/lib/nombres";
 
 type Supabase = ReturnType<typeof createClient>;
 
@@ -164,7 +165,7 @@ export async function fetchPerfilJugador(
 
   return {
     id: p.id,
-    nombre: p.nombre,
+    nombre: nombreNatural(p.nombre),
     club: p.club ?? "",
     categoria: Number(p.categoria) as Categoria,
     elo: p.elo,
@@ -232,4 +233,34 @@ export async function fetchHistorialElo(
     elo: Number(h.elo),
     eloAnterior: h.elo_anterior === null ? null : Number(h.elo_anterior),
   }));
+}
+
+// Qué jugadores salen en la pestaña Jugadores (0158). Si algún torneo (o el Torneo de Reyes)
+// tiene activado "Mostrar en la pestaña Jugadores", solo sus inscritos; si no, todos.
+export interface FiltroJugadores {
+  filtrar: boolean;
+  torneos: string[]; // nombres de lo activado, para la nota de la pestaña
+  ids: Set<string>;
+  // Nombres de los torneos sin archivar: en la pestaña solo cuentan sus puntos.
+  // El historial de puntos de cada jugador lleva el nombre del torneo, no su id.
+  torneosActivos: Set<string>;
+}
+
+export async function fetchFiltroJugadores(supabase: Supabase): Promise<FiltroJugadores> {
+  const [visibles, activos] = await Promise.all([
+    supabase.rpc("jugadores_visibles"),
+    supabase.from("tournaments").select("nombre").is("archivado_en", null),
+  ]);
+  const torneosActivos = new Set(
+    ((activos.data ?? []) as { nombre: string }[]).map((t) => t.nombre)
+  );
+  const d = visibles.data as { filtrar?: boolean; torneos?: string[]; ids?: string[] } | null;
+  // Si falla (o aún no está la migración), se enseñan todos: mejor eso que una lista vacía.
+  if (visibles.error || !d) return { filtrar: false, torneos: [], ids: new Set(), torneosActivos };
+  return {
+    filtrar: !!d.filtrar,
+    torneos: d.torneos ?? [],
+    ids: new Set(d.ids ?? []),
+    torneosActivos,
+  };
 }

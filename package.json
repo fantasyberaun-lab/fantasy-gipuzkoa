@@ -2,6 +2,12 @@
   "name": "fantasy-gipuzkoa",
   "version": "0.1.0",
   "private": true,
+  "description": "Fantasy Beraun Bera: fantasy de ajedrez en colaboración con el club Beraun Bera Xake Taldea",
+  "author": "Asier Corral Gutierrez",
+  "contributors": [
+    "Asier Corral Gutierrez",
+    "Iker Garcia Arana"
+  ],
   "scripts": {
     "dev": "next dev",
     "build": "next build",

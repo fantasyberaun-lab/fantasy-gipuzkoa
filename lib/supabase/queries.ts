@@ -1,5 +1,6 @@
 import type { createClient } from "@/lib/supabase/client";
 import { gameConfig } from "@/lib/gameConfig";
+import { nombreNatural } from "@/lib/nombres";
 import { esperarReglasJuego, reglasJuegoActuales } from "@/lib/reglasJuego";
 import type {
   Categoria,
@@ -227,7 +228,7 @@ export async function fetchMiPlantilla(
       return {
         jugador: {
           id: s.players.id,
-          nombre: s.players.nombre,
+          nombre: nombreNatural(s.players.nombre),
           club: s.players.club ?? "",
           categoria: Number(s.players.categoria) as Categoria,
           elo: s.players.elo,
@@ -309,7 +310,7 @@ export async function fetchJugadoresLiga(
 
   return data.map((p: any) => ({
     id: p.id,
-    nombre: p.nombre,
+    nombre: nombreNatural(p.nombre),
     club: p.club ?? "",
     categoria: Number(p.categoria) as Categoria,
     elo: p.elo,
@@ -390,7 +391,7 @@ export async function fetchMercado(
       return {
         id: l.players.id,
         listingId: l.id,
-        nombre: l.players.nombre,
+        nombre: nombreNatural(l.players.nombre),
         club: l.players.club ?? "",
         categoria: Number(l.players.categoria) as Categoria,
         elo: l.players.elo,
@@ -959,7 +960,7 @@ export async function fetchPlantillaEquipoPublicaDB(
 
   return (data as any[]).map((p) => ({
     id: p.id,
-    nombre: p.nombre,
+    nombre: nombreNatural(p.nombre),
     club: p.club ?? "",
     categoria: Number(p.categoria) as Categoria,
     elo: p.elo,

@@ -39,6 +39,7 @@ function filaATorneo(t: any): Torneo {
     rondasCreadas: t.matchdays?.[0]?.count ?? 0,
     participantes: t.tournament_players?.[0]?.count ?? 0,
     archivado: t.archivado_en != null,
+    mostrarEnJugadores: !!t.mostrar_en_jugadores,
   };
 }
 

@@ -6,6 +6,7 @@ import {
   actualizarTorneoDB,
   crearTorneoDB,
   archivarTorneoDB,
+  mostrarTorneoEnJugadoresDB,
   fetchTodosLosJugadores,
   type JugadorAdmin,
 } from "@/lib/supabase/adminQueries";
@@ -420,6 +421,18 @@ export default function AdminTorneosPage() {
     setTorneos((prev) => prev.map((x) => (x.id === t.id ? { ...x, archivado: ocultar } : x)));
   }
 
+  // Interruptor "Mostrar en la pestaña Jugadores" (0158): si algún torneo lo tiene, la pestaña
+  // Jugadores enseña solo a los inscritos de los torneos activados.
+  async function cambiarMostrarEnJugadores(t: Torneo, mostrar: boolean) {
+    setMensaje(null);
+    const resultado = await mostrarTorneoEnJugadoresDB(supabase, t.id, mostrar);
+    if (!resultado.ok) {
+      setMensaje(resultado.mensaje);
+      return;
+    }
+    setTorneos((prev) => prev.map((x) => (x.id === t.id ? { ...x, mostrarEnJugadores: mostrar } : x)));
+  }
+
   const numArchivados = torneos.filter((t) => t.archivado).length;
   const torneosVisibles = torneos.filter((t) => mostrarArchivados || !t.archivado);
 
@@ -789,6 +802,17 @@ export default function AdminTorneosPage() {
                     )}
                   </div>
                 </div>
+
+                {!t.archivado && (
+                  <label className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={t.mostrarEnJugadores}
+                      onChange={(e) => cambiarMostrarEnJugadores(t, e.target.checked)}
+                    />
+                    Mostrar sus {t.participantes} inscritos en la pestaña Jugadores
+                  </label>
+                )}
 
                 <FichaTorneo torneo={t} />
               </li>

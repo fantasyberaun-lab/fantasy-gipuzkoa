@@ -45,6 +45,7 @@ export interface Torneo extends DatosTorneo {
   rondasCreadas: number; // jornadas ya creadas en este torneo
   participantes: number; // jugadores inscritos
   archivado: boolean; // oculto de las listas (borrado lógico): sus datos e histórico siguen existiendo
+  mostrarEnJugadores: boolean; // sus inscritos salen en la pestaña Jugadores (0158)
 }
 
 export type EstadoTorneo = "En curso" | "Próximo" | "Finalizado";

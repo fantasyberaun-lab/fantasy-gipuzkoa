@@ -7,6 +7,7 @@ import {
   adminReyesEquiposAutomaticos,
   adminReyesImportarJugadores,
   adminReyesJugadorEditar,
+  adminReyesMostrarEnJugadores,
   adminReyesPendientesFide,
   adminReyesRecalcularPrecios,
   adminReyesResultadosRonda,
@@ -322,6 +323,24 @@ export default function AdminReyesPage() {
             </button>
           )}
         </div>
+        {/* 0158: sus inscritos (enlazados a un jugador del juego) salen en la pestaña Jugadores. */}
+        <label className="mt-3 flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={e.mostrarEnJugadores}
+            disabled={trabajando}
+            onChange={(ev) =>
+              ejecutar(
+                () => adminReyesMostrarEnJugadores(supabase, ev.target.checked),
+                () =>
+                  ev.target.checked
+                    ? "Los inscritos de Reyes salen en la pestaña Jugadores."
+                    : "Los inscritos de Reyes ya no filtran la pestaña Jugadores."
+              )
+            }
+          />
+          Mostrar los {d.jugadores.filter((j) => j.inscrito && j.playerId).length} inscritos en la pestaña Jugadores
+        </label>
       </Seccion>
 
       <Seccion
