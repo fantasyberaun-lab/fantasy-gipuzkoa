@@ -29,7 +29,7 @@ import {
   sinTildes,
   textoONulo,
 } from "./texto";
-import { interpretarResultadoPartida, interpretarSinRival } from "./resultados";
+import { esIncomparecencia, interpretarResultadoPartida, interpretarSinRival } from "./resultados";
 
 export function idTorneoChessResults(url: URL): string | null {
   const m = url.pathname.match(/tnr(\d+)\.aspx/i);
@@ -316,6 +316,7 @@ export function parsearRondaChessResults(
         blancas: izq.jugador,
         negras: der.jugador,
         resultado,
+        incomparecencia: esIncomparecencia(texto),
         textoResultado: texto,
       });
     } else {

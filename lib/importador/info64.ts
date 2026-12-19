@@ -18,7 +18,7 @@ import {
   localizarTabla,
   textoONulo,
 } from "./texto";
-import { interpretarResultadoPartida, interpretarSinRival } from "./resultados";
+import { esIncomparecencia, interpretarResultadoPartida, interpretarSinRival } from "./resultados";
 
 const RESERVADOS = new Set([
   "search",
@@ -244,6 +244,7 @@ export function parsearRondaInfo64(
         blancas,
         negras,
         resultado,
+        incomparecencia: esIncomparecencia(texto),
         textoResultado: texto,
       });
     } else {

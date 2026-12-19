@@ -65,7 +65,9 @@ export interface TorneoOrigen {
 }
 
 // "pendiente": emparejada pero sin resultado todavía.
-// "incomparecencia": resultado por no presentación (+/-): no se aplica solo.
+// "incomparecencia": no presentación SIN ganador claro (no se presenta ninguno):
+//   no se aplica sola. Si hay ganador, el resultado es "blancas" o "negras" y la
+//   partida lleva incomparecencia = true.
 // "desconocido": texto que no sabemos interpretar.
 export type ResultadoOrigen =
   | "blancas"
@@ -80,6 +82,8 @@ export interface PartidaOrigen {
   blancas: JugadorOrigen;
   negras: JugadorOrigen;
   resultado: ResultadoOrigen;
+  // true si se decidió por no presentación (+/-, 1-0 f...).
+  incomparecencia: boolean;
   textoResultado: string;
 }
 

@@ -9,7 +9,7 @@ import {
   parsearTorneoChessResults,
 } from "../lib/importador/chessResults";
 import { parsearRankingInfo64 } from "../lib/importador/info64";
-import { interpretarResultadoPartida, interpretarSinRival } from "../lib/importador/resultados";
+import { esIncomparecencia, interpretarResultadoPartida, interpretarSinRival } from "../lib/importador/resultados";
 import { buscarJugador, crearIndice } from "../lib/importador/emparejar";
 
 let fallos = 0;
@@ -193,11 +193,19 @@ igual(mensajeError.includes("Cabeceras vistas"), true, "Chess-Results ronda: err
 // ---------------- Resultados ----------------
 for (const [txt, esperado] of [
   ["1-0", "blancas"], ["1 - 0", "blancas"], ["0-1", "negras"], ["½-½", "tablas"], ["1/2-1/2", "tablas"],
-  ["0,5 - 0,5", "tablas"], ["", "pendiente"], ["+", "incomparecencia"], ["+-", "incomparecencia"],
-  ["-:+", "incomparecencia"], ["0-0", "desconocido"],
+  ["0,5 - 0,5", "tablas"], ["", "pendiente"], ["+", "incomparecencia"], ["0-0", "desconocido"],
+  // Incomparecencias con ganador: victoria y derrota normales.
+  ["+-", "blancas"], ["+ - -", "blancas"], ["+:-", "blancas"], ["1-0 f", "blancas"], ["1F-0F", "blancas"],
+  ["-:+", "negras"], ["- - +", "negras"], ["-+", "negras"], ["0-1 ff", "negras"],
+  // Sin ganador: se deja para revisar a mano.
+  ["- - -", "incomparecencia"], ["-:-", "incomparecencia"], ["0F-0F", "incomparecencia"],
 ] as const) igual(interpretarResultadoPartida(txt), esperado, `resultado "${txt}"`);
 for (const [txt, esperado] of [
-  ["+", "descanso"], ["1", "descanso"], ["bye", "descanso"], ["½", "medio_punto"], ["0", "ausente"],
+  ["+ - -", true], ["--+", true], ["1-0 f", true], ["- - -", true],
+  ["1-0", false], ["0-1", false], ["½-½", false], ["", false], ["-", false],
+] as const) igual(esIncomparecencia(txt), esperado, `incomparecencia "${txt}"`);
+for (const [txt, esperado] of [
+  ["+", "descanso"], ["1", "descanso"], ["bye", "descanso"], ["½", "descanso"], ["0", "ausente"],
 ] as const) igual(interpretarSinRival(txt), esperado, `sin rival "${txt}"`);
 
 // ---------------- Emparejador ----------------

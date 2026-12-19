@@ -94,6 +94,7 @@ export default function ImportarRondaPanel({
   const conResultado = relevantes.filter((f) =>
     ["blancas", "negras", "tablas"].includes(f.p.resultado)
   );
+  const incomparecencias = conResultado.filter((f) => f.p.incomparecencia);
   const descansos = sinRival.filter((x) => x.e && x.s.tipo === "descanso");
   const visibles = soloFantasy ? relevantes : filas;
 
@@ -156,6 +157,9 @@ export default function ImportarRondaPanel({
     if (!ronda) return;
     const ok = confirm(
       `Se guardarán los resultados de ${conResultado.length} partidas de la ronda ${ronda.numero} y se recalcularán los puntos. ` +
+        (incomparecencias.length > 0
+          ? `${incomparecencias.length} son incomparecencias: cuentan como victoria y derrota normales. `
+          : "") +
         "Si ya había resultados guardados de estos jugadores, se sobrescriben. ¿Continuar?"
     );
     if (!ok) return;
@@ -208,9 +212,21 @@ export default function ImportarRondaPanel({
       }
     }
 
+    // Incomparecencias aplicadas: se listan para que el administrador las vea.
+    for (const f of incomparecencias) {
+      const gana = f.p.resultado === "blancas" ? f.p.blancas.nombre : f.p.negras.nombre;
+      lineas.push(
+        `Incomparecencia: ${f.p.blancas.nombre} – ${f.p.negras.nombre} ("${f.p.textoResultado}"), gana ${gana}.`
+      );
+    }
+
     // Lo que no se aplica solo, se explica.
     for (const f of relevantes) {
-      if (f.p.resultado === "incomparecencia" || f.p.resultado === "desconocido") {
+      if (f.p.resultado === "incomparecencia") {
+        lineas.push(
+          `⚠ ${f.p.blancas.nombre} – ${f.p.negras.nombre}: incomparecencia sin ganador ("${f.p.textoResultado}") sin aplicar, introdúcela a mano.`
+        );
+      } else if (f.p.resultado === "desconocido") {
         lineas.push(
           `⚠ ${f.p.blancas.nombre} – ${f.p.negras.nombre}: resultado "${f.p.textoResultado}" sin aplicar, introdúcelo a mano.`
         );
@@ -233,7 +249,9 @@ export default function ImportarRondaPanel({
       lineas: [
         `Resultados guardados: ${guardadas} partidas${
           descansosGuardados > 0 ? ` y ${descansosGuardados} descansos` : ""
-        }${fallos > 0 ? ` · ${fallos} con error` : ""}.`,
+        }${incomparecencias.length > 0 ? ` (${incomparecencias.length} por incomparecencia)` : ""}${
+          fallos > 0 ? ` · ${fallos} con error` : ""
+        }.`,
         ...lineas,
       ],
     });
@@ -276,6 +294,7 @@ export default function ImportarRondaPanel({
             {ronda.fecha ? ` · ${ronda.fecha}${ronda.hora ? ` ${ronda.hora}` : ""}` : ""} ·{" "}
             <span className="font-medium">{relevantes.length}</span> con jugadores de tu base ·{" "}
             <span className="font-medium">{conResultado.length}</span> con resultado
+            {incomparecencias.length > 0 ? ` (${incomparecencias.length} por incomparecencia)` : ""}
             {descansos.length > 0 ? ` · ${descansos.length} descansan` : ""}
           </p>
 
@@ -316,6 +335,11 @@ export default function ImportarRondaPanel({
                     </td>
                     <td className="px-2 py-1.5 text-center font-medium">
                       {TEXTO_RESULTADO[p.resultado]}
+                      {p.incomparecencia && p.resultado !== "incomparecencia" && (
+                        <span className="ml-1 text-xs font-normal text-amber-600 dark:text-amber-400">
+                          inc.
+                        </span>
+                      )}
                     </td>
                     <td className="px-2 py-1.5">
                       {p.negras.nombre} <Etiqueta enlace={b} />
