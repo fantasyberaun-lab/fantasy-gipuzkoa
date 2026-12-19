@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { useT } from "@/components/IdiomaProvider";
-import { useChat } from "@/components/ChatProvider";
 import { useMundial } from "@/components/MundialProvider";
 import { useReyes } from "@/components/ReyesProvider";
 import { sonar } from "@/lib/sonido";
@@ -25,7 +24,7 @@ const icon = (d: string) => (
 
 interface Tab {
   href: string;
-  clave: "plantilla" | "match" | "reyes" | "mercado" | "jugadores" | "clasificacion" | "torneos" | "chat"; // mismo nombre en escritorio y en la barra inferior del móvil
+  clave: "plantilla" | "match" | "reyes" | "mercado" | "jugadores" | "clasificacion" | "torneos"; // mismo nombre en escritorio y en la barra inferior del móvil
   icono: ReactNode;
 }
 
@@ -81,46 +80,16 @@ const TABS: Tab[] = [
       "M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"
     ),
   },
-  {
-    href: "/chat",
-    clave: "chat",
-    icono: icon(
-      "M20.25 8.511c.884.284 1.5 1.128 1.5 2.097v4.286c0 1.136-.847 2.1-1.98 2.193-.34.027-.68.052-1.02.072v3.091l-3-3c-1.354 0-2.694-.055-4.02-.163a2.115 2.115 0 01-.825-.242m9.345-8.334a2.126 2.126 0 00-.476-.095 48.64 48.64 0 00-8.048 0c-1.131.094-1.976 1.057-1.976 2.192v4.286c0 .837.46 1.58 1.155 1.951m9.345-8.334V6.637c0-1.621-1.152-3.026-2.76-3.235A48.455 48.455 0 0011.25 3c-2.115 0-4.198.137-6.24.402-1.608.209-2.76 1.614-2.76 3.235v6.226c0 1.621 1.152 3.026 2.76 3.235.577.075 1.157.14 1.74.194V21l4.155-4.155"
-    ),
-  },
 ];
-
-function Badge({
-  n,
-  className = "",
-  onDark = false,
-}: {
-  n: number;
-  className?: string;
-  onDark?: boolean; // sobre la barra oscura del móvil: amarillo
-}) {
-  const t = useT();
-  if (n <= 0) return null;
-  return (
-    <span
-      aria-label={t.nav.sinLeer(n)}
-      className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none ${
-        onDark ? "bg-gold text-brand-950" : "bg-accent text-white"
-      } ${className}`}
-    >
-      {n > 9 ? "9+" : n}
-    </span>
-  );
-}
 
 export default function TabNav() {
   const pathname = usePathname();
   const t = useT();
-  const { globo } = useChat();
   const { modoMatch } = useMundial();
   const { activo: reyesActivo } = useReyes();
 
-  // Los Avisos viven en la campana de la cabecera; la pestaña de abajo es el Chat.
+  // El Chat y los Avisos viven en la cabecera (EquipoHeader), junto a Información
+  // y Ajustes, para no cargar la barra de abajo.
   // Jugadores también está en la liga pública (para consultar el valor de mercado);
   // allí es solo de consulta: sin ofertas ni clausulazos.
   const etiqueta = (tab: Tab) => t.nav[tab.clave];
@@ -139,7 +108,6 @@ export default function TabNav() {
       <nav className="hidden gap-6 border-b border-neutral-200 dark:border-neutral-800 sm:flex">
         {tabs.map((tab) => {
           const isActive = pathname?.startsWith(tab.href);
-          const badge = tab.href === "/chat" && !isActive ? globo : 0;
           return (
             <Link
               key={tab.href}
@@ -152,7 +120,6 @@ export default function TabNav() {
               }`}
             >
               {etiqueta(tab)}
-              <Badge n={badge} />
             </Link>
           );
         })}
@@ -166,7 +133,6 @@ export default function TabNav() {
         <ul className="mx-auto flex max-w-md">
           {tabs.map((tab) => {
             const isActive = pathname?.startsWith(tab.href);
-            const badge = tab.href === "/chat" && !isActive ? globo : 0;
             return (
               <li key={tab.href} className="min-w-0 flex-1">
                 <Link
@@ -177,14 +143,7 @@ export default function TabNav() {
                     isActive ? "text-gold" : "text-white/60"
                   }`}
                 >
-                  <span className="relative">
-                    {tab.icono}
-                    <Badge
-                      n={badge}
-                      onDark
-                      className="absolute -right-2.5 -top-1.5 px-1 py-[3px] text-[9px]"
-                    />
-                  </span>
+                  {tab.icono}
                   <span className="w-full truncate text-center">{etiqueta(tab)}</span>
                   {isActive && (
                     <span className="absolute inset-x-3 top-0 h-0.5 rounded-full bg-gold" />
