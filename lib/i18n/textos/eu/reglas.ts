@@ -59,6 +59,48 @@ const eu: Seccion = {
   blindaje: (pct: number) =>
     `Jokalari bat blindatuz gero, ezin zaio klausulazorik egin aste batez. Bere merkatu-balioaren % ${pct} balio du, goranzko milioira biribilduta.`,
   blindajeUno: "Jardunaldi bakoitzean jokalari bakarra blinda dezakezu.",
+  pestanaIndividual: "Banakako txapelketak",
+  pestanaEquipos: "Taldekako liga",
+  pestanaReyes: "Errege Irekia",
+  equiposTitulo: "Zertaz doan",
+  equiposIntro:
+    "Gipuzkoako taldekako ligan (urtarriletik apirilera) klub bakoitzak jokalari asko ditu, batzuetan 15 baino gehiago, baina larunbat bakoitzean talde bakoitzeko 4 bakarrik aritzen dira. Jokoa egokitzen da, nor jokatzen duen lehenago jakiten duenak ez irabazteko, hobeto aukeratzen duenak baizik. Zure plantilla 10 jokalarikoa izaten jarraitzen du, eta partida bakoitzeko puntuak banakako txapelketetan bezala kalkulatzen dira (emaitza eta aurkariaren Eloa).",
+  equiposArmarTitulo: "Nola osatzen da taldea",
+  equiposArmar:
+    "Zure plantillan 10 jokalari dituzu: 6 titular dira eta beste 4, zure aulkia. Ez dago atsedenerako punturik: jokatzen ez duen titularra ordezko batek edo berdintzaileak estaltzen du.",
+  equiposMaxEquipo:
+    "**Gehienez 2 titular talde berekoak.** Klub bateko A taldea eta B taldea talde desberdinak dira.",
+  equiposSabadoTitulo: "Zer gertatzen da larunbat bakoitzean",
+  equiposJuega: "**1. Zure titularrak jokatzen du.** Bere partidako puntuak eta bere taldearen bonusa batzen ditu.",
+  equiposSuplente:
+    "**2. Ez du jokatzen, baina zure ordezko batek bai.** Jokatu dutenen artean zure aulkiko balio handieneko ordezkoak ordezkatzen du, eta titular gisa puntuatzen du: bere partidako puntuak eta bere taldearen bonusa batzen ditu. Jardunaldiko gehienez 2 aldaketa daude.",
+  equiposIgualador:
+    "**3. Ez du jokatzen eta zure ordezkorik ez da aritu: berdintzailea sartzen da.** Zure titularrak larunbat horretan bere taldeko jokalariek batez beste lortu dituzten puntuen erdia jasotzen du (jokatu duten 4ek batez beste 3 puntu batzen badituzte, 1,5 jasotzen du) eta bere taldearen emaitzaren bonusa.",
+  equiposConclusion: "Horrela, nork jokatzen duen jakiteak askoz gutxiago laguntzen du eta aulki on bat edukitzeak axola du.",
+  equiposBonusTitulo: "Taldearen emaitzaren bonusa",
+  equiposBonusIntro: "Zure titular bakoitzak bere taldearen bonusa jasotzen du. Jokatzen badu, bere partidako puntuei gehitzen die. Jokatzen ez badu eta berdintzailea sartzen bada, hark ere jasotzen du. Jokatzen ez badu eta ordezko batek ordezkatzen badu, bonusa ordezkoak jasotzen du (bere taldekoa) eta ateratzen den titularrak ez du ezer jasotzen.",
+  equiposBonusGoleada: "2 taula-puntu edo gehiagoko garaipena (3-1, 4-0)",
+  equiposBonusVictoria: "Garaipen arrunta",
+  equiposBonusEmpate: "Berdinketa",
+  equiposCapitan: "Kapitainak banakako txapelketetan bezala funtzionatzen du.",
+  equiposPendiente:
+    "Balio hauek hasierakoak dira: lehen larunbatetan ikusitakoaren arabera doituko dira.",
+  reyesTitulo: "Zertaz doan",
+  reyesIntro:
+    "Gertaera bereizia da, urteko gainerakoan itzalita. Errege Open Aktiboaren V. edizioa Beraun Bera Xake Taldeak antolatzen du 2027ko urtarrilaren 2an (7 txanda, sistema suitzarra, 10 minutu + 2 segundo jokaldiko). Irauten duen bitartean, Errege fitxak Plantilla ordezkatzen du eta Merkatua ezkutatzen da. Ez du zure saldoa, plantilla edo liga ukitzen.",
+  reyesEquipo:
+    "**Klub bat eta bere jokalariak.** Txapelketako klub bat aukeratzen duzu eta bi taldetako jokalariak fitxatzen dituzu, nahi bezala nahastuta: zure klubekoak eta talderik gabekoak. Ezin duzu beste klub bateko jokalaririk fitxatu. Klubak ez du punturik ematen: zure jokalariek lortzen dituzte.",
+  reyesPresupuesto:
+    "**Aurrekontua.** 600 M gehienez 6 jokalaritarako. Jokalari bakoitzaren prezioa jokoko bere merkatu-balio arrunta da.",
+  reyesPuntos:
+    "**Puntuak.** Jokalari bakoitzak txapelketan lortzen duena puntuatzen du: 1 garaipenagatik, ½ berdinketagatik eta 0 porrotagatik. Jokalari emakumezkoek bikoitza puntuatzen dute. Zure kapitainak bere puntuak 2z biderkatzen ditu (kapitaina emakumea bada, guztira 4z).",
+  reyesTope: "Inork ezin du txapelketa osoan 14 puntu baino gehiago batu.",
+  reyesCierre:
+    "**Ixtea.** Plantillak lehen txanda baino lehen ixten dira eta gero ezin dira aldatu. Puntuak txanda bakoitzeko benetako emaitzekin kalkulatzen dira.",
+  reyesClasificacion:
+    "Gertaerak irauten duen bitartean, bere sailkapena Sailkapena > Oraingoa atalean ageri da eta ligak Historikora pasatzen dira. Txapelketaren datuak Txapelketak atalean daude.",
+  reyesPremioEquipos:
+    "Benetako txapelketak taldekako sari bat du (1.000 €): klubeko jokalari guztien puntuak batzen ditu eta emakumeenak bikoitza balio dute. Izen-emate nahikoa duten klubek bakarrik hautatzen dute, eta Beraun Berak, antolatzaile gisa, ez du hautatzen.",
 };
 
 export default eu;

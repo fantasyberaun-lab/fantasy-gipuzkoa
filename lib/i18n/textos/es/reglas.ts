@@ -67,6 +67,51 @@ const es = {
   blindaje: (pct: number) =>
     `Blindar a un jugador impide que le hagan un clausulazo durante una semana. Cuesta el ${pct} % de su valor de mercado, redondeado al millón superior.`,
   blindajeUno: "Solo puedes blindar a un jugador por jornada.",
+  // Pestañas de la ventana
+  pestanaIndividual: "Torneos individuales",
+  pestanaEquipos: "Liga por equipos",
+  pestanaReyes: "Open de Reyes",
+  // Liga por equipos (Liga Gipuzkoana 2027)
+  equiposTitulo: "De qué va",
+  equiposIntro:
+    "En la Liga Gipuzkoana por equipos (de enero a abril) cada club tiene muchos jugadores, a veces más de 15, pero cada sábado solo juegan 4 por equipo. El juego se adapta para que no gane quien se entera antes de quién juega, sino quien elige mejor. Tu plantilla sigue siendo de 10 jugadores y los puntos de cada partida se calculan igual que en los campeonatos individuales (resultado y Elo del rival).",
+  equiposArmarTitulo: "Cómo se arma el equipo",
+  equiposArmar:
+    "Tienes 10 jugadores en tu plantilla: 6 son titulares y los otros 4, tu banquillo. Ya no hay puntos por descanso: un titular que no juega lo cubre un suplente o el igualador.",
+  equiposMaxEquipo:
+    "**Máximo 2 titulares del mismo equipo.** El equipo A y el equipo B de un club cuentan como equipos distintos.",
+  equiposSabadoTitulo: "Qué pasa cada sábado",
+  equiposJuega: "**1. Tu titular juega.** Suma los puntos de su partida y el bonus de su equipo.",
+  equiposSuplente:
+    "**2. No juega, pero un suplente tuyo sí.** Lo sustituye el suplente de más valor de tu banquillo entre los que han jugado, y puntúa como titular: suma los puntos de su partida y el bonus de su equipo. Hay un máximo de 2 cambios por jornada.",
+  equiposIgualador:
+    "**3. No juega y ningún suplente tuyo ha jugado: entra el igualador.** Tu titular cobra la mitad de los puntos que han sacado de media los jugadores de su equipo ese sábado (si los 4 que han jugado suman de media 3 puntos, cobra 1,5) y el bonus del resultado de su equipo.",
+  equiposConclusion: "Así saber quién juega ayuda mucho menos y tener un buen banquillo importa.",
+  equiposBonusTitulo: "Bonus por el resultado del equipo",
+  equiposBonusIntro: "Cada titular tuyo cobra el bonus de su equipo. Si juega, lo suma a los puntos de su partida. Si no juega y entra el igualador, también lo cobra. Si no juega y lo sustituye un suplente, el bonus lo cobra el suplente (el de su propio equipo) y el titular que sale no cobra nada.",
+  equiposBonusGoleada: "Victoria por 2 o más puntos de tablero (3-1, 4-0)",
+  equiposBonusVictoria: "Victoria normal",
+  equiposBonusEmpate: "Empate",
+  equiposCapitan: "El capitán funciona igual que en los campeonatos individuales.",
+  equiposPendiente:
+    "Estos valores son los de partida: se ajustarán con lo que veamos en los primeros sábados.",
+  // Torneo de Reyes (torneo especial, edición 2027)
+  reyesTitulo: "De qué va",
+  reyesIntro:
+    "Es un evento aparte, apagado el resto del año. El V Open Activo de Reyes lo organiza Beraun Bera Xake Taldea el 2 de enero de 2027 (7 rondas por sistema suizo, 10 minutos + 2 segundos por jugada). Mientras dura, la pestaña Reyes sustituye a Plantilla y el Mercado se oculta. No toca tu saldo, tu plantilla ni tu liga.",
+  reyesEquipo:
+    "**Un club y sus jugadores.** Eliges un club del torneo y fichas jugadores de dos grupos, mezclándolos como quieras: los de tu club y los que no tienen equipo. No puedes fichar a jugadores de otro club. El club no da puntos: los hacen tus jugadores.",
+  reyesPresupuesto:
+    "**Presupuesto.** 600 M para un máximo de 6 jugadores. El precio de cada jugador es su valor de mercado normal del juego.",
+  reyesPuntos:
+    "**Puntos.** Cada jugador puntúa lo que consigue en el torneo: 1 por victoria, ½ por tablas y 0 por derrota. Las jugadoras puntúan doble. Tu capitán multiplica sus puntos por 2 (si es una capitana, por 4 en total).",
+  reyesTope: "Nadie puede sumar más de 14 puntos en todo el torneo.",
+  reyesCierre:
+    "**Cierre.** Las plantillas se cierran antes de la primera ronda y después no se pueden cambiar. Los puntos se calculan con los resultados reales de cada ronda.",
+  reyesClasificacion:
+    "Mientras dura el evento, su clasificación sale en Clasificación > Actual y las ligas pasan a Histórico. Los datos del torneo están en Torneos.",
+  reyesPremioEquipos:
+    "El torneo real tiene un premio por equipos (1.000 €): suma los puntos de todos los jugadores del club y los de las jugadoras cuentan doble. Solo optan los clubes con suficientes inscritos y Beraun Bera, como organizador, no opta.",
 };
 
 // Forma de la sección: euskera e inglés tienen que tener exactamente estas claves.

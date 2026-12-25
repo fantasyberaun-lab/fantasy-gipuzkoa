@@ -8,7 +8,7 @@ import { useT } from "@/components/IdiomaProvider";
 
 function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
-    <section className="mt-5">
+    <section className="mt-4">
       <h3 className="font-display text-base font-semibold">{titulo}</h3>
       <div className="mt-1.5 space-y-2 text-sm text-neutral-600 dark:text-neutral-300">
         {children}
@@ -42,6 +42,7 @@ function Fila({ a, b }: { a: string; b: string }) {
 // Botón "i" de la cabecera + ventana con las reglas del juego.
 export default function InfoReglasButton({ onDark = false }: { onDark?: boolean }) {
   const [abierto, setAbierto] = useState(false);
+  const [pestana, setPestana] = useState<"individual" | "equipos" | "reyes">("individual");
   const t = useT();
   const r = t.reglas;
 
@@ -111,6 +112,40 @@ export default function InfoReglasButton({ onDark = false }: { onDark?: boolean 
                 </button>
               </div>
 
+              <div className="mt-4 flex gap-1.5 overflow-x-auto" role="tablist">
+                {(
+                  [
+                    ["individual", r.pestanaIndividual],
+                    ["equipos", r.pestanaEquipos],
+                    ["reyes", r.pestanaReyes],
+                  ] as const
+                ).map(([clave, texto]) => (
+                  <button
+                    key={clave}
+                    role="tab"
+                    aria-selected={pestana === clave}
+                    onClick={() => setPestana(clave)}
+                    className={`whitespace-nowrap rounded-full border px-3 py-1 text-xs font-medium ${
+                      pestana === clave
+                        ? "border-accent bg-accent text-white"
+                        : "border-neutral-300 text-neutral-600 dark:border-neutral-700 dark:text-neutral-300"
+                    }`}
+                  >
+                    {texto}
+                  </button>
+                ))}
+              </div>
+
+              <h3 className="mt-5 font-display text-lg font-semibold">
+                {pestana === "individual"
+                  ? r.pestanaIndividual
+                  : pestana === "equipos"
+                    ? r.pestanaEquipos
+                    : r.pestanaReyes}
+              </h3>
+
+              {pestana === "individual" && (
+                <>
               <Seccion titulo={r.puntosTitulo}>
                 <p>{r.puntosIntro}</p>
                 <div className="rounded-lg bg-neutral-50 px-3 py-1 dark:bg-neutral-800/60">
@@ -155,6 +190,54 @@ export default function InfoReglasButton({ onDark = false }: { onDark?: boolean 
                 <p>{r.blindaje(pctBlindaje)}</p>
                 <p>{r.blindajeUno}</p>
               </Seccion>
+                </>
+              )}
+
+              {pestana === "equipos" && (
+                <>
+                  <Seccion titulo={r.equiposTitulo}>
+                    <p>{r.equiposIntro}</p>
+                  </Seccion>
+
+                  <Seccion titulo={r.equiposArmarTitulo}>
+                    <p>{r.equiposArmar}</p>
+                    <p>{negritas(r.equiposMaxEquipo)}</p>
+                  </Seccion>
+
+                  <Seccion titulo={r.equiposSabadoTitulo}>
+                    <p>{negritas(r.equiposJuega)}</p>
+                    <p>{negritas(r.equiposSuplente)}</p>
+                    <p>{negritas(r.equiposIgualador)}</p>
+                    <p>{r.equiposConclusion}</p>
+                  </Seccion>
+
+                  <Seccion titulo={r.equiposBonusTitulo}>
+                    <p>{r.equiposBonusIntro}</p>
+                    <div className="rounded-lg bg-neutral-50 px-3 py-1 dark:bg-neutral-800/60">
+                      <Fila a={r.equiposBonusGoleada} b="+3" />
+                      <Fila a={r.equiposBonusVictoria} b="+2" />
+                      <Fila a={r.equiposBonusEmpate} b="+1" />
+                    </div>
+                    <p>{r.equiposCapitan}</p>
+                    <p className="text-xs text-neutral-500">{r.equiposPendiente}</p>
+                  </Seccion>
+                </>
+              )}
+
+              {pestana === "reyes" && (
+                <>
+                  <Seccion titulo={r.reyesTitulo}>
+                    <p>{r.reyesIntro}</p>
+                    <p>{negritas(r.reyesEquipo)}</p>
+                    <p>{negritas(r.reyesPresupuesto)}</p>
+                    <p>{negritas(r.reyesPuntos)}</p>
+                    <p>{r.reyesTope}</p>
+                    <p>{negritas(r.reyesCierre)}</p>
+                    <p>{r.reyesClasificacion}</p>
+                    <p>{r.reyesPremioEquipos}</p>
+                  </Seccion>
+                </>
+              )}
             </div>
           </div>,
           document.body
