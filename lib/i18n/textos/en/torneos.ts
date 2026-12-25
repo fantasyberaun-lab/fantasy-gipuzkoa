@@ -56,6 +56,24 @@ const en: Seccion = {
   fichaBonus: "Win bonus",
   fichaBonusValor: (n: number) => `+${n} points per win`,
   fichaObservaciones: "Notes",
+  ligaTitulo: "Gipuzkoa team league",
+  ligaSubtitulo: "Schedule and results for the four divisions.",
+  ligaResumen: (equipos: number) => `${equipos} teams`,
+  ligaVer: "See schedule and results",
+  ligaSinDatos: "The league schedule has not been loaded yet.",
+  ligaDivisiones: {
+    preferente: "Preferente",
+    primera: "Primera",
+    segunda: "Segunda",
+    tercera: "Tercera",
+  },
+  ligaCargando: "Loading the league…",
+  ligaEncuentrosSinJugar: "Not played",
+  ligaDescansa: (equipo: string) => `Rest: ${equipo}`,
+  ligaTusEquipos: "The club's teams are highlighted.",
+  ligaFechasEtiqueta: "Dates",
+  ligaRitmoEtiqueta: "Time control",
+  ligaRitmo: "1 h 30 min per player + 30 seconds per move (1:30 + 30'')",
 };
 
 export default en;

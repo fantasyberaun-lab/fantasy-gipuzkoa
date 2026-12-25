@@ -56,6 +56,24 @@ const eu: Seccion = {
   fichaBonus: "Garaipen-bonusa",
   fichaBonusValor: (n: number) => `+${n} puntu garaipen bakoitzeko`,
   fichaObservaciones: "Oharrak",
+  ligaTitulo: "Gipuzkoako Liga taldeka",
+  ligaSubtitulo: "Lau mailen egutegia eta emaitzak.",
+  ligaResumen: (equipos: number) => `${equipos} talde`,
+  ligaVer: "Ikusi egutegia eta emaitzak",
+  ligaSinDatos: "Oraindik ez da ligaren egutegia kargatu.",
+  ligaDivisiones: {
+    preferente: "Lehenengo maila (Preferente)",
+    primera: "Lehena (Primera)",
+    segunda: "Bigarrena (Segunda)",
+    tercera: "Hirugarrena (Tercera)",
+  },
+  ligaCargando: "Liga kargatzen…",
+  ligaEncuentrosSinJugar: "Jokatu gabe",
+  ligaDescansa: (equipo: string) => `Atsedena: ${equipo}`,
+  ligaTusEquipos: "Klubaren taldeak nabarmenduta daude.",
+  ligaFechasEtiqueta: "Datak",
+  ligaRitmoEtiqueta: "Joko-erritmoa",
+  ligaRitmo: "1 ordu eta 30 minutu jokalari bakoitzeko + 30 segundo jokaldi bakoitzeko (1:30 + 30'')",
 };
 
 export default eu;

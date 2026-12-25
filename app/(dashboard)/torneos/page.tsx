@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useIdioma } from "@/components/IdiomaProvider";
 import { fetchTorneos } from "@/lib/supabase/torneosQueries";
 import DatosTorneoReyes from "@/components/reyes/DatosTorneoReyes";
+import TarjetaLigaEquipos from "@/components/ligaEquipos/TarjetaLigaEquipos";
 import { estadoTorneo, ordenarTorneos, rangoFechas, type Torneo } from "@/lib/torneos";
 
 // Listado de torneos para los managers: SOLO LECTURA. Crear, editar o borrar
@@ -28,6 +29,7 @@ export default function TorneosPage() {
     return (
       <div className="flex flex-col gap-4">
         <DatosTorneoReyes />
+        <TarjetaLigaEquipos />
         <p className="py-6 text-center text-sm text-neutral-500">
           {tt.vacio}
         </p>
@@ -38,6 +40,7 @@ export default function TorneosPage() {
   return (
     <div className="flex flex-col gap-4">
       <DatosTorneoReyes />
+      <TarjetaLigaEquipos />
       <p className="text-sm text-neutral-500">
         {tt.intro}
       </p>

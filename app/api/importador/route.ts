@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { leerRonda, leerTorneo } from "@/lib/importador/fuente";
+import { leerCompeticionKirolak } from "@/lib/importador/kirolak";
 import { ErrorImportador } from "@/lib/importador/texto";
 
 // Solo el administrador (rol "root") puede usar el importador. El middleware
@@ -35,6 +36,9 @@ export async function POST(request: Request) {
   try {
     if (cuerpo.accion === "torneo") {
       return NextResponse.json({ ok: true, datos: await leerTorneo(cuerpo.url) });
+    }
+    if (cuerpo.accion === "liga_equipos") {
+      return NextResponse.json({ ok: true, datos: await leerCompeticionKirolak(cuerpo.url) });
     }
     if (cuerpo.accion === "ronda") {
       return NextResponse.json({

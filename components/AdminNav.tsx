@@ -18,6 +18,7 @@ const TABS = [
   { href: "/admin/chat", label: "Chat" },
   { href: "/admin/mundial", label: "Mundial" },
   { href: "/admin/reyes", label: "Reyes" },
+  { href: "/admin/liga-equipos", label: "Liga equipos" },
   { href: "/admin/variables", label: "Variables" },
 ];
 

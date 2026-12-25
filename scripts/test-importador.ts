@@ -11,6 +11,7 @@ import {
 import { parsearRankingInfo64 } from "../lib/importador/info64";
 import { esIncomparecencia, interpretarResultadoPartida, interpretarSinRival } from "../lib/importador/resultados";
 import { buscarJugador, crearIndice } from "../lib/importador/emparejar";
+import { fechaKirolak, parsearCalendarioKirolak, puntosKirolak } from "../lib/importador/kirolak";
 
 let fallos = 0;
 function igual(real: unknown, esperado: unknown, que: string) {
@@ -220,6 +221,22 @@ igual(buscarJugador(indice, { fideId: null, nombre: "IBON MUNOZ FERREIRA" }), { 
 igual(buscarJugador(indice, { fideId: "999", nombre: "BARROS PECINA, Daniel" }), { id: "b", por: "nombre" }, "emparejar: FIDE ID desconocido -> nombre");
 igual(buscarJugador(indice, { fideId: null, nombre: "Garcia, Jon" }), null, "emparejar: nombre repetido no se enlaza");
 igual(buscarJugador(indice, { fideId: null, nombre: "Nadie, Nadie" }), null, "emparejar: no encontrado");
+
+// ---------------- Kirolak (liga por equipos) ----------------
+igual(fechaKirolak("sábado, 16 de enero de 2027"), "2027-01-16", "kirolak: fecha");
+igual([puntosKirolak("-"), puntosKirolak("3"), puntosKirolak("2½"), puntosKirolak("1,5")], [null, 3, 2.5, 1.5], "kirolak: puntos");
+const htmlKirolak = `<h2 class="sec2"><span>L.G. PRIMERA GRUPO A </span></h2>
+<div class="jornada"><div class="n-liga"><h3><span>Jornada&#160;1&#160;</span></h3></div>
+<div class="calendario-completo">sábado, 16 de enero de 2027</div>
+<table>
+<tr><td><a href="partidos-equipo.asp?ref=33&cat=155&gr=1&eq=46">GROS H</a></td><td><span class="resultado">3</span><span class="resultado">1</span></td><td><a href="partidos-equipo.asp?ref=33&cat=155&gr=1&eq=43">GROS E</a></td></tr>
+<tr><td><a href="partidos-equipo.asp?ref=33&cat=155&gr=1&eq=45">GROS G</a></td><td><span class="resultado">-</span><span class="resultado">-</span></td><td><a href="partidos-equipo.asp?ref=33&cat=155&gr=1&eq=25">BERAUN-BERA B</a></td></tr>
+</table></div>`;
+const grupoK = parsearCalendarioKirolak(htmlKirolak, 1);
+igual(grupoK.equipos.length, 4, "kirolak: equipos");
+igual([grupoK.encuentros[0].puntosLocal, grupoK.encuentros[0].puntosVisitante], [3, 1], "kirolak: encuentro jugado");
+igual([grupoK.encuentros[1].puntosLocal, grupoK.encuentros[1].puntosVisitante], [null, null], "kirolak: encuentro pendiente");
+igual(grupoK.encuentros[1].visitante, { kirolakId: 25, nombre: "BERAUN-BERA B" }, "kirolak: visitante");
 
 if (fallos > 0) {
   console.error(`\n${fallos} prueba(s) fallida(s)`);

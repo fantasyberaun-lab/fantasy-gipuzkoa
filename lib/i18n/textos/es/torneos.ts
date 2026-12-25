@@ -62,6 +62,25 @@ const es = {
   fichaBonus: "Bonus por victoria",
   fichaBonusValor: (n: number) => `+${n} puntos por cada victoria`,
   fichaObservaciones: "Observaciones",
+  // Liga Gipuzkoana por equipos (0160)
+  ligaTitulo: "Liga Gipuzkoana por equipos",
+  ligaSubtitulo: "Calendario y resultados de las cuatro divisiones.",
+  ligaResumen: (equipos: number) => `${equipos} equipos`,
+  ligaVer: "Ver calendario y resultados",
+  ligaSinDatos: "Todavía no se ha cargado el calendario de la liga.",
+  ligaDivisiones: {
+    preferente: "Preferente",
+    primera: "Primera",
+    segunda: "Segunda",
+    tercera: "Tercera",
+  },
+  ligaCargando: "Cargando la liga…",
+  ligaEncuentrosSinJugar: "Sin jugar",
+  ligaDescansa: (equipo: string) => `Descansa: ${equipo}`,
+  ligaTusEquipos: "Los equipos del club salen resaltados.",
+  ligaFechasEtiqueta: "Fechas",
+  ligaRitmoEtiqueta: "Ritmo de juego",
+  ligaRitmo: "1 h 30 min por jugador + 30 segundos por jugada (1:30 + 30'')",
 };
 
 // Forma de la sección: euskera e inglés tienen que tener exactamente estas claves.

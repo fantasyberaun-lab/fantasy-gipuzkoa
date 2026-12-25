@@ -1,5 +1,6 @@
 // Llamadas del panel de admin a la ruta /api/importador.
 
+import type { CompeticionKirolak } from "./kirolak";
 import type { RondaOrigen, TorneoOrigen } from "./tipos";
 
 type Respuesta<T> = { ok: true; datos: T } | { ok: false; mensaje: string };
@@ -24,3 +25,6 @@ export const pedirTorneo = (url: string) =>
 
 export const pedirRonda = (url: string, ronda: number) =>
   pedir<RondaOrigen>({ accion: "ronda", url, ronda });
+
+export const pedirLigaEquipos = (url: string) =>
+  pedir<CompeticionKirolak>({ accion: "liga_equipos", url });
