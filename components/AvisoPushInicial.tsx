@@ -10,17 +10,19 @@ import { activarPush, estadoPush } from "@/lib/push";
 // activadas en ESTE dispositivo (antes solo estaban en Ajustes > Configuración y casi
 // nadie las encontraba). Tres opciones:
 //  - Activar: pide el permiso del navegador y guarda la suscripción (lib/push.ts).
-//  - Preguntar más tarde: vuelve a salir pasados DIAS_MAS_TARDE días.
+//  - Preguntar más tarde: vuelve a salir pasados DIAS_MAS_TARDE días; a la segunda vez cuenta como "No".
 //  - No, gracias: no vuelve a salir en este dispositivo y se explica dónde activarlos.
+// Una vez activados se guarda "activado" y no se vuelve a preguntar en este dispositivo.
 // La decisión se guarda en localStorage por usuario: es por dispositivo, como la
 // propia suscripción. No sale si el navegador no admite avisos o ya los ha bloqueado.
 
-const DIAS_MAS_TARDE = 3;
+const DIAS_MAS_TARDE = 14;
+const MAX_APLAZAMIENTOS = 2;
 const ESPERA_INICIAL_MS = 4000;
 const REINTENTO_MS = 3000;
 const MAX_ESPERA_MS = 120000; // si hay otra ventana abierta tanto tiempo, se deja para otra visita
 
-type Decision = { decision: "no" | "luego"; fecha: number };
+type Decision = { decision: "no" | "luego" | "activado"; fecha: number; veces?: number };
 type Paso = "pregunta" | "trabajando" | "hecho" | "rechazado" | "bloqueado" | "error";
 
 const clave = (uid: string) => `aviso-push:${uid}`;
@@ -37,7 +39,10 @@ function leerDecision(uid: string): Decision | null {
 function guardarDecision(uid: string, decision: Decision["decision"], prueba = false) {
   if (prueba) return;
   try {
-    localStorage.setItem(clave(uid), JSON.stringify({ decision, fecha: Date.now() }));
+    // "luego" cuenta cuántas veces se ha aplazado: a la segunda se trata como "no".
+    const veces = decision === "luego" ? (leerDecision(uid)?.veces ?? 0) + 1 : undefined;
+    const final = decision === "luego" && veces! >= MAX_APLAZAMIENTOS ? "no" : decision;
+    localStorage.setItem(clave(uid), JSON.stringify({ decision: final, fecha: Date.now(), veces }));
   } catch {
     // Sin localStorage (modo privado estricto): volverá a preguntar, no pasa nada.
   }
@@ -75,14 +80,26 @@ export default function AvisoPushInicial() {
       }
 
       const previa = leerDecision(id);
-      if (previa?.decision === "no") return;
+      if (previa?.decision === "no" || previa?.decision === "activado") return;
       if (
         previa?.decision === "luego" &&
         Date.now() - previa.fecha < DIAS_MAS_TARDE * 24 * 60 * 60 * 1000
       ) {
         return;
       }
-      if ((await estadoPush()) !== "listo" || !vivo) return;
+      const estado = await estadoPush();
+      if (!vivo) return;
+      if (estado === "activado") {
+        // Ya está activado en este dispositivo: se recuerda para no volver a comprobarlo.
+        guardarDecision(id, "activado");
+        return;
+      }
+      if (estado !== "listo") return;
+      // Permiso ya concedido pero sin suscripción (caducada o perdida): se renueva sin molestar.
+      if (Notification.permission === "granted") {
+        if ((await activarPush(supabase)) === "activado") guardarDecision(id, "activado");
+        return;
+      }
 
       const intentar = () => {
         if (!vivo) return;
@@ -114,7 +131,10 @@ export default function AvisoPushInicial() {
       return;
     }
     const r = await activarPush(supabase);
-    if (r === "activado") setPaso("hecho");
+    if (r === "activado") {
+      guardarDecision(uid!, "activado", prueba);
+      setPaso("hecho");
+    }
     else if (r === "bloqueado") setPaso("bloqueado");
     else if (r === "listo") {
       // Cerró el diálogo del navegador sin elegir: como "más tarde".

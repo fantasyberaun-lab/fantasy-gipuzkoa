@@ -27,7 +27,12 @@ export async function estadoPush(): Promise<EstadoPush> {
   if (!VAPID_PUBLICA) return "sin-config";
   if (Notification.permission === "denied") return "bloqueado";
   try {
-    const reg = await navigator.serviceWorker.getRegistration();
+    // Se espera al service worker (con un tope): nada más abrir la app aún puede no estar listo y
+    // getRegistration() devolvería vacío aunque ya haya suscripción (el aviso volvería a salir).
+    const reg = await Promise.race([
+      navigator.serviceWorker.ready,
+      new Promise<undefined>((r) => setTimeout(() => r(undefined), 3000)),
+    ]);
     const sub = reg ? await reg.pushManager.getSubscription() : null;
     return sub ? "activado" : "listo";
   } catch {
