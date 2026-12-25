@@ -112,12 +112,12 @@ export default function InfoReglasButton({ onDark = false }: { onDark?: boolean 
                 </button>
               </div>
 
-              <div className="mt-4 flex gap-1.5 overflow-x-auto" role="tablist">
+              <div className="mt-4 grid grid-cols-3 gap-1.5" role="tablist">
                 {(
                   [
-                    ["individual", r.pestanaIndividual],
-                    ["equipos", r.pestanaEquipos],
-                    ["reyes", r.pestanaReyes],
+                    ["individual", r.tabIndividual],
+                    ["equipos", r.tabEquipos],
+                    ["reyes", r.tabReyes],
                   ] as const
                 ).map(([clave, texto]) => (
                   <button
@@ -125,7 +125,7 @@ export default function InfoReglasButton({ onDark = false }: { onDark?: boolean 
                     role="tab"
                     aria-selected={pestana === clave}
                     onClick={() => setPestana(clave)}
-                    className={`whitespace-nowrap rounded-full border px-3 py-1 text-xs font-medium ${
+                    className={`truncate rounded-full border px-2 py-1.5 text-xs font-medium ${
                       pestana === clave
                         ? "border-accent bg-accent text-white"
                         : "border-neutral-300 text-neutral-600 dark:border-neutral-700 dark:text-neutral-300"

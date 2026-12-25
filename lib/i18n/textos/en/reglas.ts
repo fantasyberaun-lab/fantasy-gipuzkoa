@@ -59,6 +59,9 @@ const en: Seccion = {
   blindaje: (pct: number) =>
     `Shielding a player stops anyone from buying out their clause for one week. It costs ${pct} % of their market value, rounded up to the next million.`,
   blindajeUno: "You can only shield one player per matchday.",
+  tabIndividual: "Individual",
+  tabEquipos: "Teams",
+  tabReyes: "Reyes",
   pestanaIndividual: "Individual tournaments",
   pestanaEquipos: "Team league",
   pestanaReyes: "Reyes Open",

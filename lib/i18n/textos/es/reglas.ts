@@ -68,6 +68,9 @@ const es = {
     `Blindar a un jugador impide que le hagan un clausulazo durante una semana. Cuesta el ${pct} % de su valor de mercado, redondeado al millón superior.`,
   blindajeUno: "Solo puedes blindar a un jugador por jornada.",
   // Pestañas de la ventana
+  tabIndividual: "Individual",
+  tabEquipos: "Equipos",
+  tabReyes: "Reyes",
   pestanaIndividual: "Torneos individuales",
   pestanaEquipos: "Liga por equipos",
   pestanaReyes: "Open de Reyes",

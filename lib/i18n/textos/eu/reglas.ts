@@ -59,6 +59,9 @@ const eu: Seccion = {
   blindaje: (pct: number) =>
     `Jokalari bat blindatuz gero, ezin zaio klausulazorik egin aste batez. Bere merkatu-balioaren % ${pct} balio du, goranzko milioira biribilduta.`,
   blindajeUno: "Jardunaldi bakoitzean jokalari bakarra blinda dezakezu.",
+  tabIndividual: "Banakakoa",
+  tabEquipos: "Taldeak",
+  tabReyes: "Errege",
   pestanaIndividual: "Banakako txapelketak",
   pestanaEquipos: "Taldekako liga",
   pestanaReyes: "Errege Irekia",
