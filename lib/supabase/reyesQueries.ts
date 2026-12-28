@@ -21,6 +21,7 @@ export interface ReyesJugador {
   destacado: boolean;
   destacadoTexto: string | null;
   titulo: string | null; // título FIDE (GM, IM, FM, CM, WGM, WIM, WFM, WCM)
+  externo: boolean; // menor anónimo («Jugador externo <nº>»): no se puede fichar (0163)
   rondas: Record<string, number>; // ronda -> 0 | 0.5 | 1
   base: number; // puntos reales del torneo
   puntos: number; // puntos que daría en Fantasy (x2 si es jugadora, con tope), sin capitán
@@ -72,6 +73,7 @@ function leerJugador(j: any): ReyesJugador {
     destacado: !!j.destacado,
     destacadoTexto: j.destacado_texto ?? null,
     titulo: j.titulo ?? null,
+    externo: !!j.externo,
     rondas: j.rondas ?? {},
     base: Number(j.base ?? 0),
     puntos: Number(j.puntos ?? 0),

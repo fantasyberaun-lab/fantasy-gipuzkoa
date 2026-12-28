@@ -53,13 +53,15 @@ export default function FichajesReyes({
   const nombreEquipo = (id: string | null) =>
     id ? (estado.equipos.find((e) => e.id === id)?.nombre ?? "") : t.reyes.info.sinEquipo;
 
-  const independientes = useMemo(() => estado.jugadores.filter((j) => j.equipoId === null).length, [estado.jugadores]);
+  // Los «Jugador externo» no salen en el mercado ni cuentan en los cuadros de equipo (0163).
+  const fichables = useMemo(() => estado.jugadores.filter((j) => !j.externo), [estado.jugadores]);
+  const independientes = fichables.filter((j) => j.equipoId === null).length;
 
   const lista = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
     const sinTildes = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
     const qn = sinTildes(q);
-    const res = estado.jugadores.filter((j) => {
+    const res = fichables.filter((j) => {
       // Solo se puede fichar a los del equipo elegido y a los independientes.
       if (!(j.equipoId === null || (b.equipoId !== null && j.equipoId === b.equipoId))) return false;
       if (filtro === "equipo" && j.equipoId === null) return false;
@@ -85,7 +87,7 @@ export default function FichajesReyes({
       }
     });
     return res;
-  }, [estado.jugadores, b.equipoId, b.elegidos, b.restante, busqueda, orden, filtro, soloMujeres, soloAsequibles, locale]);
+  }, [fichables, b.equipoId, b.elegidos, b.restante, busqueda, orden, filtro, soloMujeres, soloAsequibles, locale]);
 
   // Cualquier cambio de filtro vuelve a la primera página.
   const cambiar = (fn: () => void) => {
@@ -139,7 +141,7 @@ export default function FichajesReyes({
         <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-500">{p.equipoTitulo}</h2>
         <p className="mb-3 mt-1 text-xs text-neutral-500">{p.equipoAyuda}</p>
         <div role="radiogroup" aria-label={p.equipoTitulo} className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {equipos.map((e) => cuadro(e.id, e.nombre, p.equipoJugadores(e.jugadores), e.premio ? p.equipoOpta : undefined))}
+          {equipos.map((e) => cuadro(e.id, e.nombre, p.equipoJugadores(fichables.filter((j) => j.equipoId === e.id).length), e.premio ? p.equipoOpta : undefined))}
           {cuadro(SIN_EQUIPO, p.equipoSin, `${p.equipoSinAyuda} · ${p.equipoJugadores(independientes)}`)}
         </div>
       </section>
