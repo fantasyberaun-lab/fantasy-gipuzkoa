@@ -6,6 +6,7 @@ import { useGameState } from "@/components/GameStateProvider";
 import { createClient } from "@/lib/supabase/client";
 import { fetchReyesEstado, type ReyesEstado } from "@/lib/supabase/reyesQueries";
 import { cuentaAtras } from "@/lib/mundial";
+import AvisoPlantillaReyes from "@/components/reyes/AvisoPlantillaReyes";
 import InfoReyes from "@/components/reyes/InfoReyes";
 import FichajesReyes from "@/components/reyes/FichajesReyes";
 import MiPlantillaReyes from "@/components/reyes/MiPlantillaReyes";
@@ -121,6 +122,8 @@ function ReyesVista({
           <span className="block text-xs font-normal text-neutral-500">{r.cierreFecha(fechaCierre)}</span>
         </p>
       </header>
+
+      {!cerrada && <AvisoPlantillaReyes estado={estado} b={b} />}
 
       <div role="tablist" className="flex gap-1 rounded-lg bg-neutral-100 p-1 dark:bg-neutral-800">
         {pestanas.map((p) => (

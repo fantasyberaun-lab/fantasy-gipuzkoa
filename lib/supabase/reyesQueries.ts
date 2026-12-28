@@ -41,6 +41,7 @@ export interface ReyesEstado {
   cerrada: boolean;
   presupuesto: number;
   maxJugadores: number;
+  maxJugadoras: number; // máximo de chicas por plantilla (0162)
   topeJugador: number;
   capitanMult: number;
   rondas: number;
@@ -100,6 +101,7 @@ export async function fetchReyesEstado(
     cerrada: !!d.cerrada,
     presupuesto: Number(d.presupuesto),
     maxJugadores: Number(d.max_jugadores),
+    maxJugadoras: Number(d.max_jugadoras ?? 2),
     topeJugador: Number(d.tope_jugador),
     capitanMult: Number(d.capitan_mult),
     rondas: Number(d.rondas),
@@ -331,6 +333,12 @@ function aRespuesta(error: unknown, data: any): RespuestaAdmin {
 // Interruptor "Mostrar en la pestaña Jugadores" de los inscritos de Reyes (0158).
 export async function adminReyesMostrarEnJugadores(supabase: Supabase, mostrar: boolean): Promise<RespuestaAdmin> {
   const { data, error } = await supabase.rpc("admin_reyes_mostrar_en_jugadores", { p_mostrar: mostrar });
+  return aRespuesta(error, data);
+}
+
+// Sin `max` solo lo lee; con `max` lo cambia (0162).
+export async function adminReyesMaxJugadoras(supabase: Supabase, max?: number): Promise<RespuestaAdmin> {
+  const { data, error } = await supabase.rpc("admin_reyes_max_jugadoras", { p_max: max ?? null });
   return aRespuesta(error, data);
 }
 

@@ -94,7 +94,7 @@ const eu: Seccion = {
   reyesEquipo:
     "**Klub bat eta bere jokalariak.** Txapelketako klub bat aukeratzen duzu eta bi taldetako jokalariak fitxatzen dituzu, nahi bezala nahastuta: zure klubekoak eta talderik gabekoak. Ezin duzu beste klub bateko jokalaririk fitxatu. Klubak ez du punturik ematen: zure jokalariek lortzen dituzte.",
   reyesPresupuesto:
-    "**Aurrekontua.** 600 M gehienez 6 jokalaritarako. Jokalari bakoitzaren prezioa jokoko bere merkatu-balio arrunta da.",
+    "**Aurrekontua.** 600 M gehienez 6 jokalaritarako, **eta horietatik gehienez 2 izan daitezke emakumezkoak**. Jokalari bakoitzaren prezioa jokoko bere merkatu-balio arrunta da.",
   reyesPuntos:
     "**Puntuak.** Jokalari bakoitzak txapelketan lortzen duena puntuatzen du: 1 garaipenagatik, ½ berdinketagatik eta 0 porrotagatik. Jokalari emakumezkoek bikoitza puntuatzen dute. Zure kapitainak bere puntuak 2z biderkatzen ditu (kapitaina emakumea bada, guztira 4z).",
   reyesTope: "Inork ezin du txapelketa osoan 14 puntu baino gehiago batu.",

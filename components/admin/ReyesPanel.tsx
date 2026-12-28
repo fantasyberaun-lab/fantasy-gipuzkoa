@@ -7,6 +7,7 @@ import {
   adminReyesEquiposAutomaticos,
   adminReyesImportarJugadores,
   adminReyesJugadorEditar,
+  adminReyesMaxJugadoras,
   adminReyesMostrarEnJugadores,
   adminReyesPendientesFide,
   adminReyesRecalcularPrecios,
@@ -52,6 +53,7 @@ export default function ReyesPanel() {
   // Ajustes
   const [presupuesto, setPresupuesto] = useState("");
   const [maxJug, setMaxJug] = useState("");
+  const [maxJugadoras, setMaxJugadoras] = useState("");
   const [tope, setTope] = useState("");
   const [capMult, setCapMult] = useState("");
   const [equipoMin, setEquipoMin] = useState("");
@@ -78,6 +80,7 @@ export default function ReyesPanel() {
   } | null>(null);
 
   const cargar = useCallback(async () => {
+    adminReyesMaxJugadoras(supabase).then((r) => setMaxJugadoras(r.ok ? String(r.datos.max_jugadoras) : ""));
     const e = await fetchAdminReyes(supabase);
     setD(e);
     if (e) {
@@ -355,6 +358,7 @@ export default function ReyesPanel() {
             [
               ["Presupuesto (M)", presupuesto, setPresupuesto],
               ["Máx. jugadores", maxJug, setMaxJug],
+              ["Máx. jugadoras (chicas)", maxJugadoras, setMaxJugadoras],
               ["Tope por jugador (pts)", tope, setTope],
               ["Multiplicador capitán", capMult, setCapMult],
               ["Equipo si tiene MÁS de (jugadores)", equipoMin, setEquipoMin],
@@ -380,15 +384,20 @@ export default function ReyesPanel() {
             disabled={trabajando}
             onClick={() =>
               ejecutar(
-                () =>
-                  adminReyesAjustes(supabase, {
+                async () => {
+                  if (maxJugadoras.trim()) {
+                    const r = await adminReyesMaxJugadoras(supabase, Number(maxJugadoras));
+                    if (!r.ok) return r;
+                  }
+                  return adminReyesAjustes(supabase, {
                     presupuesto: Number(presupuesto.replace(",", ".")),
                     maxJugadores: Number(maxJug),
                     topeJugador: Number(tope.replace(",", ".")),
                     capitanMult: Number(capMult.replace(",", ".")),
                     equipoMinJugadores: Number(equipoMin),
                     cierreIso: cierreFecha && cierreHora ? isoDesdeMadrid(cierreFecha, cierreHora) : undefined,
-                  }),
+                  });
+                },
                 () => "Ajustes guardados. Pulsa «Recalcular equipos» si has cambiado el mínimo por equipo."
               )
             }

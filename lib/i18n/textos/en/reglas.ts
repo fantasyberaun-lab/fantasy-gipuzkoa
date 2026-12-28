@@ -94,7 +94,7 @@ const en: Seccion = {
   reyesEquipo:
     "**One club and its players.** You choose a club from the tournament and sign players from two groups, mixed however you like: those of your club and those without a team. You can't sign players from another club. The club doesn't score: your players do.",
   reyesPresupuesto:
-    "**Budget.** 600 M for a maximum of 6 players. Each player's price is their normal market value in the game.",
+    "**Budget.** 600 M for a maximum of 6 players, **of whom at most 2 can be women**. Each player's price is their normal market value in the game.",
   reyesPuntos:
     "**Points.** Each player scores what they get in the tournament: 1 per win, ½ per draw and 0 per loss. Women players score double. Your captain multiplies their points by 2 (a female captain, by 4 in total).",
   reyesTope: "Nobody can add more than 14 points in the whole tournament.",

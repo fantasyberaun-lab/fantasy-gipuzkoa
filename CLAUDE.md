@@ -202,7 +202,8 @@ Clasificación > Actual (`ClasificacionReyesVista`; las ligas pasan a Histórico
 Torneos (`DatosTorneoReyes`). `/reyes` tiene 3 subpestañas: Información (estrellas, premio por equipos, cómo se
 juega), Fichajes (equipo en cuadrados grandes + lista con buscador/filtros/paginación al estilo Mercado) y Mi
 plantilla (capitán). El borrador de plantilla vive en `useBorradorReyes` y se guarda con un botón.
-Presupuesto 600 M, máx. 6 jugadores (`reyes_evento`, editables; 0149 puso el presupuesto y la escala antigua de precios; 0150 los sustituye por el mercado normal 0151 hace la carga robusta (errores por jugador) y 0152 añade el WHERE que exige pg_safeupdate (Supabase); ambas sobre 0148, ya aplicada). Puntos = puntos
+Presupuesto 600 M, máx. 6 jugadores y de ellos máx. 2 jugadoras (`max_jugadoras`, 0162; se valida al guardar)
+(`reyes_evento`, editables; 0149 puso el presupuesto y la escala antigua de precios; 0150 los sustituye por el mercado normal 0151 hace la carga robusta (errores por jugador) y 0152 añade el WHERE que exige pg_safeupdate (Supabase); ambas sobre 0148, ya aplicada). Puntos = puntos
 reales del torneo (1/½/0); jugadoras x2; capitán x`capitan_mult`; un jugador nunca aporta más de `tope_jugador` (14).
 Los puntos se calculan al leer (`reyes_puntos_fantasy`). PRECIOS = precio de mercado normal del juego
 (`players.valor_mercado`; si el participante no está en `players` se da de alta con `calcular_valor_inicial(elo,

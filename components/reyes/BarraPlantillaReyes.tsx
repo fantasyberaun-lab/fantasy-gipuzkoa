@@ -13,6 +13,9 @@ export default function BarraPlantillaReyes({ estado, b }: { estado: ReyesEstado
     <section className="sticky top-0 z-10 flex flex-col gap-2 rounded-xl border border-neutral-200 bg-white/95 p-3 backdrop-blur dark:border-neutral-800 dark:bg-neutral-950/95">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
         <span className="font-semibold">{p.resumen(b.elegidos.length, estado.maxJugadores)}</span>
+        <span className={b.jugadoras > estado.maxJugadoras ? "font-semibold text-red-600" : "font-semibold"}>
+          {p.resumenJugadoras(b.jugadoras, estado.maxJugadoras)}
+        </span>
         <span className={b.restante < 0 ? "font-semibold text-red-600" : "font-semibold"}>
           {p.presupuesto(precioTexto(b.gastado, locale), precioTexto(estado.presupuesto, locale))}
         </span>

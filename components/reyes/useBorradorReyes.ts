@@ -35,6 +35,13 @@ export function useBorradorReyes(estado: ReyesEstado, onGuardada: () => Promise<
   const lleno = elegidos.length >= estado.maxJugadores;
   const seleccion = elegidos.map((id) => porId.get(id)).filter((j): j is ReyesJugador => !!j);
 
+  const jugadoras = seleccion.filter((j) => j.sexo === "F").length;
+  const cupoJugadoras = jugadoras >= estado.maxJugadoras;
+
+  // Fichados de un equipo que no es el elegido (su club pasó a ser equipo después de ficharlos).
+  const deOtroEquipo =
+    equipo === SIN_ELEGIR ? [] : seleccion.filter((j) => j.equipoId !== null && j.equipoId !== equipoId);
+
   const sucio =
     equipo !== inicialEquipo ||
     capitan !== estado.mi.capitanId ||
@@ -63,6 +70,7 @@ export function useBorradorReyes(estado: ReyesEstado, onGuardada: () => Promise<
       setElegidos(quedan);
       if (capitan === j.id) setCapitan(quedan[0] ?? null);
     } else {
+      if (j.sexo === "F" && cupoJugadoras) return setMsg({ ok: false, texto: p.maxJugadorasAviso(estado.maxJugadoras) });
       setElegidos([...elegidos, j.id]);
       if (!capitan) setCapitan(j.id);
     }
@@ -78,6 +86,10 @@ export function useBorradorReyes(estado: ReyesEstado, onGuardada: () => Promise<
     if (equipo === SIN_ELEGIR) return setMsg({ ok: false, texto: p.falta.equipo });
     if (elegidos.length === 0) return setMsg({ ok: false, texto: p.falta.jugadores });
     if (!capitan) return setMsg({ ok: false, texto: p.falta.capitan });
+    if (jugadoras > estado.maxJugadoras)
+      return setMsg({ ok: false, texto: p.sobranJugadoras(jugadoras, estado.maxJugadoras) });
+    if (deOtroEquipo.length > 0)
+      return setMsg({ ok: false, texto: p.quitaDeOtroEquipo(deOtroEquipo.map((j) => j.nombre).join(", ")) });
     setGuardando(true);
     // Se guarda en la liga a la que se refiere el estado cargado (0156).
     const res = await guardarPlantillaReyes(supabase, equipoId, elegidos, capitan, estado.ligaId);
@@ -92,7 +104,7 @@ export function useBorradorReyes(estado: ReyesEstado, onGuardada: () => Promise<
 
   return {
     equipo, equipoId, elegidos, capitan, seleccion, porId,
-    gastado, restante, lleno, sucio, guardando, msg,
+    gastado, restante, lleno, jugadoras, cupoJugadoras, deOtroEquipo, sucio, guardando, msg,
     cambiarEquipo, alternar, elegirCapitan, guardar,
   };
 }

@@ -154,6 +154,9 @@ export default function FichajesReyes({
 
           <section className="flex flex-col gap-3">
             <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-500">{p.jugadoresTitulo}</h2>
+            <p className="text-xs font-semibold text-neutral-600 dark:text-neutral-400">
+              {p.maxJugadorasAviso(estado.maxJugadoras)}
+            </p>
             <div className="flex flex-col gap-2 sm:flex-row">
               <input
                 type="search"
@@ -210,7 +213,8 @@ export default function FichajesReyes({
               {lista.slice(0, visibles).map((j) => {
                 const dentro = b.elegidos.includes(j.id);
                 const noCabe = !dentro && j.precio > b.restante + 1e-9;
-                const bloqueado = !dentro && (b.lleno || noCabe);
+                const sinCupo = !dentro && j.sexo === "F" && b.cupoJugadoras;
+                const bloqueado = !dentro && (b.lleno || noCabe || sinCupo);
                 return (
                   <div
                     key={j.id}
@@ -230,7 +234,7 @@ export default function FichajesReyes({
                         {nombreEquipo(j.equipoId)}
                         {j.club ? ` · ${j.club}` : ""} · {j.elo ? t.reyes.info.elo(j.elo) : t.reyes.info.sinElo}
                       </p>
-                      {bloqueado && <p className="text-xs text-red-600 dark:text-red-400">{b.lleno ? p.lleno : p.noCabe}</p>}
+                      {bloqueado && <p className="text-xs text-red-600 dark:text-red-400">{b.lleno ? p.lleno : sinCupo ? p.limiteJugadoras(estado.maxJugadoras) : p.noCabe}</p>}
                       {dentro && <p className="text-xs text-green-700 dark:text-green-400">{p.enPlantilla}</p>}
                     </div>
                     <p className="shrink-0 text-sm font-semibold tabular-nums">

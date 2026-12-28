@@ -105,7 +105,7 @@ const es = {
   reyesEquipo:
     "**Un club y sus jugadores.** Eliges un club del torneo y fichas jugadores de dos grupos, mezclándolos como quieras: los de tu club y los que no tienen equipo. No puedes fichar a jugadores de otro club. El club no da puntos: los hacen tus jugadores.",
   reyesPresupuesto:
-    "**Presupuesto.** 600 M para un máximo de 6 jugadores. El precio de cada jugador es su valor de mercado normal del juego.",
+    "**Presupuesto.** 600 M para un máximo de 6 jugadores, **de los que como mucho 2 pueden ser jugadoras (chicas)**. El precio de cada jugador es su valor de mercado normal del juego.",
   reyesPuntos:
     "**Puntos.** Cada jugador puntúa lo que consigue en el torneo: 1 por victoria, ½ por tablas y 0 por derrota. Las jugadoras puntúan doble. Tu capitán multiplica sus puntos por 2 (si es una capitana, por 4 en total).",
   reyesTope: "Nadie puede sumar más de 14 puntos en todo el torneo.",

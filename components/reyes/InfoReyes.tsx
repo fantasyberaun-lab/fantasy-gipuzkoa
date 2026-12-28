@@ -118,6 +118,7 @@ export default function InfoReyes({
           <li>{r.reglas.equipo}</li>
           <li>{r.reglas.puntos}</li>
           <li>{r.reglas.mujeres(estado.capitanMult)}</li>
+          <li className="font-semibold">{r.reglas.maxJugadoras(estado.maxJugadoras)}</li>
           <li>{r.reglas.capitan(estado.capitanMult)}</li>
           <li>{r.reglas.tope(estado.topeJugador)}</li>
           <li>{r.reglas.limite(estado.maxJugadores, precioTexto(estado.presupuesto, locale))}</li>
