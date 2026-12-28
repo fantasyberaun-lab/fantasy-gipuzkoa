@@ -582,11 +582,14 @@ export default function ReyesPanel() {
             .filter((j) => {
               const q = busquedaJug.trim().toLowerCase();
               if (q) {
-                return (
-                  j.nombre.toLowerCase().includes(q) ||
-                  (j.club ?? "").toLowerCase().includes(q) ||
-                  (j.fideId ?? "") === q
-                );
+                // Sin importar el orden de las palabras ("Carlos Albornoz" o "Albornoz, Carlos"), las
+                // tildes ni las mayúsculas: cada palabra buscada debe estar en nombre, club o FIDE ID.
+                const plano = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+                const texto = plano(`${j.nombre} ${j.club ?? ""} ${j.fideId ?? ""}`);
+                return plano(q)
+                  .split(/[\s,]+/)
+                  .filter(Boolean)
+                  .every((palabra) => texto.includes(palabra));
               }
               return verTodos || j.destacado || !!j.titulo || (j.elo ?? 0) >= 2200;
             })
