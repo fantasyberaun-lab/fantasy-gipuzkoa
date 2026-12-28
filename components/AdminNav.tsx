@@ -2,42 +2,26 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-import { contarSugerenciasPendientes } from "@/lib/supabase/sugerenciasQueries";
-import { contarDenunciasChatPendientes } from "@/lib/supabase/chatQueries";
-import { contarDenunciasForoPendientes } from "@/lib/supabase/foroQueries";
+import { Globo } from "@/components/admin/VistasAdmin";
+import { useContadoresAdmin } from "@/components/admin/useContadoresAdmin";
 
+// Las pestañas con subpestañas (Torneos, Funciones extra, Eventos) llevan la
+// vista en la URL (?vista=…). Las rutas antiguas (/admin/resultados,
+// /admin/mundial…) redirigen a su subpestaña.
 const TABS = [
   { href: "/admin", label: "Jugadores" },
   { href: "/admin/torneos", label: "Torneos" },
-  { href: "/admin/resultados", label: "Resultados" },
-  { href: "/admin/comunicados", label: "Comunicados" },
   { href: "/admin/actividad", label: "Actividad" },
-  { href: "/admin/sugerencias", label: "Sugerencias" },
-  { href: "/admin/chat", label: "Chat" },
-  { href: "/admin/mundial", label: "Mundial" },
-  { href: "/admin/reyes", label: "Reyes" },
-  { href: "/admin/liga-equipos", label: "Liga equipos" },
   { href: "/admin/variables", label: "Variables" },
+  { href: "/admin/funciones-extra", label: "Funciones extra" },
+  { href: "/admin/eventos", label: "Eventos" },
 ];
 
 export default function AdminNav() {
   const pathname = usePathname();
-  // Sugerencias sin leer, para el globo de la pestaña. Se recuenta al cambiar
-  // de pestaña (p. ej. al volver tras marcar varias como leídas).
-  const [pendientes, setPendientes] = useState(0);
-  const [denuncias, setDenuncias] = useState(0);
-
-  useEffect(() => {
-    const supabase = createClient();
-    contarSugerenciasPendientes(supabase).then(setPendientes);
-    // Chat + foros (0112). Cada recuento devuelve 0 si su función aún no existe.
-    Promise.all([
-      contarDenunciasChatPendientes(supabase),
-      contarDenunciasForoPendientes(supabase),
-    ]).then(([chat, foro]) => setDenuncias(chat + foro));
-  }, [pathname]);
+  // Pendientes (sugerencias sin leer + denuncias) para el globo de "Funciones
+  // extra". Se recuentan al cambiar de pestaña.
+  const { sugerencias, denuncias } = useContadoresAdmin(pathname);
 
   return (
     <nav className="flex gap-6 overflow-x-auto border-b border-neutral-200 dark:border-neutral-800">
@@ -54,15 +38,8 @@ export default function AdminNav() {
             }`}
           >
             {tab.label}
-            {tab.href === "/admin/sugerencias" && pendientes > 0 && (
-              <span className="ml-1.5 rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">
-                {pendientes > 9 ? "9+" : pendientes}
-              </span>
-            )}
-            {tab.href === "/admin/chat" && denuncias > 0 && (
-              <span className="ml-1.5 rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">
-                {denuncias > 9 ? "9+" : denuncias}
-              </span>
+            {tab.href === "/admin/funciones-extra" && (
+              <Globo n={sugerencias + denuncias} />
             )}
           </Link>
         );

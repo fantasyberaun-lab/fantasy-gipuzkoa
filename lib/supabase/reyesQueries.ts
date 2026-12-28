@@ -423,6 +423,28 @@ export async function consultarFide(
   }
 }
 
+// Consulta un lote de fichas FIDE en una sola petición (máx. 20). Devuelve las que han ido bien y los
+// FIDE ID que han fallado (o todos, si falla la petición entera).
+export async function consultarFideLote(
+  fideIds: string[]
+): Promise<{
+  fichas: Record<string, { sexo: "M" | "F" | null; anio: number | null; titulo: string | null }>;
+  fallidos: string[];
+}> {
+  try {
+    const r = await fetch("/api/reyes/fide", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fideIds }),
+    });
+    const d = await r.json();
+    if (!d?.ok) return { fichas: {}, fallidos: fideIds };
+    return { fichas: d.fichas ?? {}, fallidos: d.fallidos ?? [] };
+  } catch {
+    return { fichas: {}, fallidos: fideIds };
+  }
+}
+
 // Edita a mano un jugador: título FIDE, estrella (con texto) y sexo. Solo cambian las claves presentes.
 export async function adminReyesJugadorEditar(
   supabase: Supabase,
