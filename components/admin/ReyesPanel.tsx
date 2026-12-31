@@ -570,8 +570,8 @@ export default function ReyesPanel() {
       </Seccion>
 
       <Seccion
-        titulo="Estrellas y títulos"
-        nota="Marca a mano las estrellas del torneo («jugadores a seguir»; si no marcas ninguna, la sección no sale) y corrige el título FIDE o el sexo de quien haga falta. Los cambios se guardan al momento."
+        titulo="Estrellas, títulos y equipo Beraun Bera"
+        nota="Marca a mano las estrellas del torneo («jugadores a seguir»; si no marcas ninguna, la sección no sale), corrige el título FIDE y mete en el equipo Beraun Bera a quien en Chess-Results salga sin club o con otro (búscalo por nombre y pulsa «Meter en Beraun Bera»: se mantiene aunque recargues los participantes). Los cambios se guardan al momento."
       >
         <input
           className={`${INPUT} w-full sm:w-72`}
@@ -600,7 +600,7 @@ export default function ReyesPanel() {
                   .filter(Boolean)
                   .every((palabra) => texto.includes(palabra));
               }
-              return verTodos || j.destacado || !!j.titulo || (j.elo ?? 0) >= 2200;
+              return verTodos || j.destacado || !!j.titulo || !!j.clubForzado || (j.elo ?? 0) >= 2200;
             })
             .sort((a, b) => Number(b.destacado) - Number(a.destacado) || (b.elo ?? 0) - (a.elo ?? 0))
             .slice(0, 200)
@@ -608,6 +608,7 @@ export default function ReyesPanel() {
               <li key={j.id} className="flex flex-wrap items-center gap-2 py-1.5">
                 <span className="min-w-0 flex-1">
                   {j.nombre} <span className="text-xs text-neutral-500">{j.elo ?? "—"}</span>
+                  <span className="block text-xs text-neutral-500">{j.club ?? "sin club"}</span>
                 </span>
                 <select
                   className={INPUT}
@@ -639,11 +640,25 @@ export default function ReyesPanel() {
                 >
                   {j.destacado ? "★ Estrella" : "☆ Marcar"}
                 </button>
+                <button
+                  type="button"
+                  className={j.clubForzado ? BOTON : BOTON_SUAVE}
+                  disabled={trabajando}
+                  title={j.clubForzado ? "Quitar la marca: el club será el de Chess-Results" : "Ponerle el club Beraun Bera aunque en Chess-Results salga otro"}
+                  onClick={() =>
+                    ejecutar(
+                      () => adminReyesJugadorEditar(supabase, j.id, { club_forzado: j.clubForzado ? null : "Beraun Bera" }),
+                      () => (j.clubForzado ? "Marca de Beraun Bera quitada." : "Metido en Beraun Bera.")
+                    )
+                  }
+                >
+                  {j.clubForzado ? "✓ Beraun Bera" : "Meter en Beraun Bera"}
+                </button>
               </li>
             ))}
         </ul>
         {!busquedaJug.trim() && (
-          <p className="mt-1 text-xs text-neutral-500">Sin buscar se muestran las estrellas, los que tienen título y los de Elo 2200 o más (máx. 200).</p>
+          <p className="mt-1 text-xs text-neutral-500">Sin buscar se muestran las estrellas, los que tienen título, los metidos en Beraun Bera a mano y los de Elo 2200 o más (máx. 200).</p>
         )}
       </Seccion>
 

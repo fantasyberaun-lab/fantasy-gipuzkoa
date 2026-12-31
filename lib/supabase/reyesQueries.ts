@@ -244,6 +244,7 @@ export interface AdminReyesJugador extends Omit<ReyesJugador, "puntos" | "base" 
   precioManual: boolean;
   externo: boolean; // menor anónimo («Jugador externo <nº>»): sin nombre, FIDE ID ni año
   rankInicial: number | null; // nº del ranking inicial de Chess-Results
+  clubForzado: string | null; // 0164/0165: club impuesto a mano ("Beraun Bera") que sobrevive a las recargas
   playerId: string | null; // jugador del juego (players) con el que está enlazado
   sexoConocido: boolean; // el sexo viene de players (FIDE), no es el 'M' por defecto
   anioConocido: boolean; // players tiene año de nacimiento (necesario para el precio inicial)
@@ -310,6 +311,7 @@ export async function fetchAdminReyes(supabase: Supabase): Promise<AdminReyes | 
       precioManual: !!j.precio_manual,
       externo: !!j.externo,
       rankInicial: j.rank ?? null,
+      clubForzado: j.club_forzado ?? null,
       playerId: j.player_id ?? null,
       sexoConocido: !!j.sexo_conocido,
       anioConocido: !!j.anio_conocido,
@@ -455,11 +457,17 @@ export async function consultarFideLote(
   }
 }
 
-// Edita a mano un jugador: título FIDE, estrella (con texto) y sexo. Solo cambian las claves presentes.
+// Edita a mano un jugador: título FIDE, estrella (con texto), sexo y equipo Beraun Bera. Solo cambian las claves presentes.
 export async function adminReyesJugadorEditar(
   supabase: Supabase,
   id: string,
-  datos: { titulo?: string | null; destacado?: boolean; destacado_texto?: string | null; sexo?: "M" | "F" }
+  datos: {
+    titulo?: string | null;
+    destacado?: boolean;
+    destacado_texto?: string | null;
+    sexo?: "M" | "F";
+    club_forzado?: "Beraun Bera" | null; // 0165: mete (o saca) al jugador del equipo Beraun Bera
+  }
 ): Promise<RespuestaAdmin> {
   const { data, error } = await supabase.rpc("admin_reyes_jugador_editar", { p_id: id, p_datos: datos });
   return aRespuesta(error, data);
