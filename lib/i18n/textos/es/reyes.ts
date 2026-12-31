@@ -145,7 +145,7 @@ const es = {
     cerradaAviso: "Las plantillas están cerradas. Esta es tu plantilla.",
     sinPlantillaCerrada: "No guardaste plantilla a tiempo.",
     falta: {
-      equipo: "Elige un equipo o «Sin equipo».",
+      equipo: "Elige un equipo.",
       jugadores: "Ficha al menos un jugador.",
       capitan: "Elige un capitán.",
     },

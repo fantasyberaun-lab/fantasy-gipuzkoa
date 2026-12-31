@@ -140,7 +140,7 @@ const eu: Seccion = {
     cerradaAviso: "Plantillak itxita daude. Hau da zure plantilla.",
     sinPlantillaCerrada: "Ez zenuen plantillarik gorde garaiz.",
     falta: {
-      equipo: "Aukeratu talde bat edo «Talderik gabe».",
+      equipo: "Aukeratu talde bat.",
       jugadores: "Fitxatu gutxienez jokalari bat.",
       capitan: "Aukeratu kapitain bat.",
     },

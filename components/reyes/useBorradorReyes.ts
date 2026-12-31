@@ -5,9 +5,9 @@ import { createClient } from "@/lib/supabase/client";
 import { useIdioma } from "@/components/IdiomaProvider";
 import { guardarPlantillaReyes, type ReyesEstado, type ReyesJugador } from "@/lib/supabase/reyesQueries";
 
-// Valor del equipo elegido: "" = sin elegir, "sin" = sin equipo, otro = id del equipo.
+// Valor del equipo elegido: "" = sin elegir, otro = id del equipo. Hay que elegir siempre un equipo
+// (no existe la opción «sin equipo»); los independientes se pueden fichar con cualquier equipo.
 export const SIN_ELEGIR = "";
-export const SIN_EQUIPO = "sin";
 
 export interface MensajeReyes {
   ok: boolean;
@@ -21,7 +21,8 @@ export function useBorradorReyes(estado: ReyesEstado, onGuardada: () => Promise<
   const p = t.reyes.plantilla;
   const supabase = useMemo(() => createClient(), []);
 
-  const inicialEquipo = estado.mi.tiene ? (estado.mi.equipoId ?? SIN_EQUIPO) : SIN_ELEGIR;
+  // Una plantilla antigua sin equipo obliga a elegir uno antes de volver a guardar.
+  const inicialEquipo = estado.mi.equipoId ?? SIN_ELEGIR;
   const [equipo, setEquipo] = useState<string>(inicialEquipo);
   const [elegidos, setElegidos] = useState<string[]>(estado.mi.jugadores);
   const [capitan, setCapitan] = useState<string | null>(estado.mi.capitanId);
@@ -29,7 +30,7 @@ export function useBorradorReyes(estado: ReyesEstado, onGuardada: () => Promise<
   const [msg, setMsg] = useState<MensajeReyes | null>(null);
 
   const porId = useMemo(() => new Map(estado.jugadores.map((j) => [j.id, j])), [estado.jugadores]);
-  const equipoId = equipo === SIN_ELEGIR || equipo === SIN_EQUIPO ? null : equipo;
+  const equipoId = equipo === SIN_ELEGIR ? null : equipo;
   const gastado = elegidos.reduce((s, id) => s + (porId.get(id)?.precio ?? 0), 0);
   const restante = estado.presupuesto - gastado;
   const lleno = elegidos.length >= estado.maxJugadores;
@@ -50,7 +51,7 @@ export function useBorradorReyes(estado: ReyesEstado, onGuardada: () => Promise<
 
   function cambiarEquipo(valor: string) {
     if (valor === equipo) return;
-    const nuevo = valor === SIN_ELEGIR || valor === SIN_EQUIPO ? null : valor;
+    const nuevo = valor === SIN_ELEGIR ? null : valor;
     // Se quitan los jugadores que ya no son de este equipo ni independientes.
     const quedan = elegidos.filter((id) => {
       const j = porId.get(id);

@@ -140,7 +140,7 @@ const en: Seccion = {
     cerradaAviso: "Squads are closed. This is your squad.",
     sinPlantillaCerrada: "You didn't save a squad in time.",
     falta: {
-      equipo: "Pick a team or \"No team\".",
+      equipo: "Pick a team.",
       jugadores: "Sign at least one player.",
       capitan: "Pick a captain.",
     },

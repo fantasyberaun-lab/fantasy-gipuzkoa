@@ -7,7 +7,7 @@ import type { ReyesEstado, ReyesJugador } from "@/lib/supabase/reyesQueries";
 import { precioTexto } from "@/lib/reyes";
 import Insignia from "./Insignia";
 import BarraPlantillaReyes from "./BarraPlantillaReyes";
-import { SIN_ELEGIR, SIN_EQUIPO, type BorradorReyes } from "./useBorradorReyes";
+import { SIN_ELEGIR, type BorradorReyes } from "./useBorradorReyes";
 
 type Orden = "precioDesc" | "precioAsc" | "eloDesc" | "eloAsc" | "nombre";
 type Filtro = "todos" | "equipo" | "sin";
@@ -55,7 +55,6 @@ export default function FichajesReyes({
 
   // Los «Jugador externo» no salen en el mercado ni cuentan en los cuadros de equipo (0163).
   const fichables = useMemo(() => estado.jugadores.filter((j) => !j.externo), [estado.jugadores]);
-  const independientes = fichables.filter((j) => j.equipoId === null).length;
 
   const lista = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
@@ -142,7 +141,6 @@ export default function FichajesReyes({
         <p className="mb-3 mt-1 text-xs text-neutral-500">{p.equipoAyuda}</p>
         <div role="radiogroup" aria-label={p.equipoTitulo} className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {equipos.map((e) => cuadro(e.id, e.nombre, p.equipoJugadores(fichables.filter((j) => j.equipoId === e.id).length), e.premio ? p.equipoOpta : undefined))}
-          {cuadro(SIN_EQUIPO, p.equipoSin, `${p.equipoSinAyuda} · ${p.equipoJugadores(independientes)}`)}
         </div>
       </section>
 
