@@ -11,6 +11,7 @@ import {
 import { parsearRankingInfo64 } from "../lib/importador/info64";
 import { esIncomparecencia, interpretarResultadoPartida, interpretarSinRival } from "../lib/importador/resultados";
 import { buscarJugador, crearIndice } from "../lib/importador/emparejar";
+import { urlChessResults } from "../lib/importador/chessResults";
 import { fechaKirolak, parsearCalendarioKirolak, puntosKirolak } from "../lib/importador/kirolak";
 
 let fallos = 0;
@@ -221,6 +222,9 @@ igual(buscarJugador(indice, { fideId: null, nombre: "IBON MUNOZ FERREIRA" }), { 
 igual(buscarJugador(indice, { fideId: "999", nombre: "BARROS PECINA, Daniel" }), { id: "b", por: "nombre" }, "emparejar: FIDE ID desconocido -> nombre");
 igual(buscarJugador(indice, { fideId: null, nombre: "Garcia, Jon" }), null, "emparejar: nombre repetido no se enlaza");
 igual(buscarJugador(indice, { fideId: null, nombre: "Nadie, Nadie" }), null, "emparejar: no encontrado");
+
+// zeilen=0 recortaba a 150 jugadores: tiene que pedir un número alto de filas.
+igual(new URL(urlChessResults("https://chess-results.com", "1497846", { art: 0 })).searchParams.get("zeilen"), "99999", "chess-results: pide todas las filas");
 
 // ---------------- Kirolak (liga por equipos) ----------------
 igual(fechaKirolak("sábado, 16 de enero de 2027"), "2027-01-16", "kirolak: fecha");

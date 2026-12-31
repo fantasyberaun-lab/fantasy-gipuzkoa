@@ -36,13 +36,14 @@ export function idTorneoChessResults(url: URL): string | null {
   return m ? m[1] : null;
 }
 
-// Con zeilen=0 Chess-Results enseña todas las filas (sin paginar).
+// zeilen = filas por página. OJO: zeilen=0 NO enseña todo, se queda en el tope por defecto (150 filas):
+// el Open de Reyes (205 inscritos) salía recortado. Un número alto sí las enseña todas.
 export function urlChessResults(
   origen: string,
   tnr: string,
   parametros: Record<string, string | number> = {}
 ): string {
-  const q = new URLSearchParams({ lan: "2", turdet: "YES", zeilen: "0" });
+  const q = new URLSearchParams({ lan: "2", turdet: "YES", zeilen: "99999" });
   for (const [k, v] of Object.entries(parametros)) q.set(k, String(v));
   return `${origen}/tnr${tnr}.aspx?${q.toString()}`;
 }
