@@ -13,6 +13,7 @@ const eu: Seccion = {
     plantilla: "Nire plantilla",
   },
   cierraEn: "Plantillak itxi arte:",
+  saldoReyes: "Erregeren saldoa",
   cerradas: "Plantillak itxita",
   cierreFecha: (fecha: string) => `Itxiera: ${fecha} (Madrilgo ordua)`,
 

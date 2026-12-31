@@ -6,7 +6,7 @@ import { useGameState } from "@/components/GameStateProvider";
 import HistorialPuntosChart from "@/components/HistorialPuntosChart";
 import { useT } from "@/components/IdiomaProvider";
 import { useMundial } from "@/components/MundialProvider";
-import { useReyes } from "@/components/ReyesProvider";
+import { useRedirigirAReyes, useReyes } from "@/components/ReyesProvider";
 import { createClient } from "@/lib/supabase/client";
 import { fetchFiltroJugadores, type FiltroJugadores } from "@/lib/supabase/jugadoresQueries";
 import InsigniaEstadoClausula, { estadoClausula } from "@/components/InsigniaEstadoClausula";
@@ -29,7 +29,7 @@ type Orden =
   | "club-asc"
   | "club-desc";
 
-export default function JugadoresPage() {
+function JugadoresReal() {
   const {
     jugadoresLiga,
     ofertas,
@@ -438,4 +438,11 @@ export default function JugadoresPage() {
       )}
     </div>
   );
+}
+
+// Durante el Torneo de Reyes esta pantalla se oculta y se va a /reyes (allí se ficha): la gente la
+// confundía con los fichajes del torneo. Nada se borra: al apagar el evento vuelve tal cual.
+export default function JugadoresPage() {
+  const enReyes = useRedirigirAReyes();
+  return enReyes ? null : <JugadoresReal />;
 }

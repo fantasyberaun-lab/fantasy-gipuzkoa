@@ -12,6 +12,7 @@ const en: Seccion = {
     plantilla: "My squad",
   },
   cierraEn: "Squads close in",
+  saldoReyes: "Reyes balance",
   cerradas: "Squads closed",
   cierreFecha: (fecha: string) => `Deadline: ${fecha} (Madrid time)`,
 

@@ -15,6 +15,7 @@ const es = {
     plantilla: "Mi plantilla",
   },
   cierraEn: "Las plantillas se cierran en",
+  saldoReyes: "Saldo Reyes",
   cerradas: "Plantillas cerradas",
   cierreFecha: (fecha: string) => `Cierre: ${fecha} (hora de Madrid)`,
 

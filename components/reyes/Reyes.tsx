@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useIdioma } from "@/components/IdiomaProvider";
+import { useReyes } from "@/components/ReyesProvider";
 import { useGameState } from "@/components/GameStateProvider";
 import { createClient } from "@/lib/supabase/client";
 import { fetchReyesEstado, type ReyesEstado } from "@/lib/supabase/reyesQueries";
@@ -87,6 +88,12 @@ function ReyesVista({
   const r = t.reyes;
   // El borrador vive aquí para no perderse al cambiar de subpestaña.
   const b: BorradorReyes = useBorradorReyes(estado, onGuardada);
+  // La cabecera ("Saldo Reyes") enseña el presupuesto que queda con la plantilla que estás montando.
+  const { fijarBorrador } = useReyes();
+  useEffect(() => {
+    fijarBorrador({ restante: b.restante, presupuesto: estado.presupuesto });
+  }, [b.restante, estado.presupuesto, fijarBorrador]);
+  useEffect(() => () => fijarBorrador(null), [fijarBorrador]);
 
   const restanteMs = new Date(estado.cierre).getTime() - (ahora + offset);
   const cerrada = estado.cerrada || restanteMs <= 0;

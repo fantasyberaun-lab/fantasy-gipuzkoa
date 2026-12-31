@@ -17,7 +17,10 @@ import TutorialNiveles from "@/components/TutorialNiveles";
 import TutorialMisiones from "@/components/TutorialMisiones";
 import NivelChip from "@/components/NivelChip";
 import MinijuegosChip from "@/components/MinijuegosChip";
-import { useT } from "@/components/IdiomaProvider";
+import { useIdioma, useT } from "@/components/IdiomaProvider";
+import { useReyes, type SaldoReyes } from "@/components/ReyesProvider";
+import { precioTexto } from "@/lib/reyes";
+import { fetchReyesEstado } from "@/lib/supabase/reyesQueries";
 import { sonar } from "@/lib/sonido";
 import { createClient } from "@/lib/supabase/client";
 import { EVENTO_MISIONES, fetchEstadoMisiones } from "@/lib/supabase/misionesQueries";
@@ -31,6 +34,36 @@ export default function EquipoHeader() {
   const { globo } = useChat();
   const enChat = usePathname()?.startsWith("/chat") ?? false;
   const ligaActiva = misLigas.find((l) => l.ligaId === equipo.leagueId);
+
+  // Durante el Torneo de Reyes la cabecera enseña el "Saldo Reyes" (presupuesto que queda) en todas las
+  // pestañas, no el saldo del juego normal, que se confundía con él. Dentro de /reyes se usa el de la
+  // plantilla que estás montando (borrador); fuera, el de la plantilla guardada.
+  const { locale } = useIdioma();
+  const { activo: reyesActivo, borrador } = useReyes();
+  const [guardadoReyes, setGuardadoReyes] = useState<SaldoReyes | null>(null);
+  const sinBorrador = borrador === null;
+  const ligaId = equipo.leagueId || null;
+  useEffect(() => {
+    if (!reyesActivo || cargando || !sinBorrador) return;
+    let vivo = true;
+    const cargar = async () => {
+      const e = await fetchReyesEstado(createClient(), ligaId);
+      if (!vivo) return;
+      if (!e) return setGuardadoReyes(null);
+      const mios = new Set(e.mi.jugadores);
+      const gastado = e.jugadores.filter((j) => mios.has(j.id)).reduce((n, j) => n + j.precio, 0);
+      setGuardadoReyes({ restante: e.presupuesto - gastado, presupuesto: e.presupuesto });
+    };
+    cargar();
+    const id = setInterval(() => {
+      if (document.visibilityState === "visible") cargar();
+    }, 5 * 60 * 1000);
+    return () => {
+      vivo = false;
+      clearInterval(id);
+    };
+  }, [reyesActivo, cargando, sinBorrador, ligaId]);
+  const saldoReyes = borrador ?? guardadoReyes;
 
   return (
     <div className="flex flex-col gap-5 text-white">
@@ -123,15 +156,25 @@ export default function EquipoHeader() {
           {/* En móvil, caja y cifra más compactas: con saldos de 3 cifras (100 M o
               más) si no, no cabe junto a los chips y salta a otra línea. */}
           <div className="ml-auto shrink-0 rounded-xl bg-white/10 px-3 py-2 ring-1 ring-white/15 sm:ml-0 sm:px-4">
-            <p className="text-xs font-medium text-white/70">{t.ajustes.saldo}</p>
+            <p className="text-xs font-medium text-white/70">
+              {reyesActivo ? t.reyes.saldoReyes : t.ajustes.saldo}
+            </p>
             <p className="font-display text-xl font-semibold leading-tight text-gold sm:text-2xl [&_span]:text-red-300">
               {cargando ? (
                 "…"
+              ) : reyesActivo ? (
+                saldoReyes ? (
+                  <span className={saldoReyes.restante < 0 ? "" : "!text-gold"}>
+                    {precioTexto(saldoReyes.restante, locale)} M
+                  </span>
+                ) : (
+                  "…"
+                )
               ) : (
                 <SaldoConPujas saldo={equipo.saldo} comprometido={comprometidoEnPujas} debajo />
               )}
             </p>
-            {!cargando && equipo.saldo < 0 && (
+            {!cargando && !reyesActivo && equipo.saldo < 0 && (
               <p
                 role="status"
                 title={t.ajustes.saldoNegativoTitle}

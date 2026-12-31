@@ -8,17 +8,32 @@ import { fetchReyesConfig } from "@/lib/supabase/reyesQueries";
 // Interruptor del evento "Torneo de Reyes" (0148): si está activo (o la cuenta está en modo prueba)
 // la pestaña Reyes sustituye a Plantilla y pasa a ser la primera. Nada se borra: al apagarlo, vuelve
 // Plantilla. Se lee al entrar, al volver a la pestaña del navegador y cada 5 minutos.
+// Presupuesto de Reyes que se enseña en la cabecera ("Saldo Reyes"). `borrador` lo publica la pantalla
+// /reyes mientras está abierta (refleja la plantilla sin guardar); fuera de ella la cabecera lee la guardada.
+export interface SaldoReyes {
+  restante: number;
+  presupuesto: number;
+}
+
 interface ReyesContexto {
   activo: boolean;
   cargado: boolean;
+  borrador: SaldoReyes | null;
+  fijarBorrador: (s: SaldoReyes | null) => void;
 }
 
-const Contexto = createContext<ReyesContexto>({ activo: false, cargado: false });
+const Contexto = createContext<ReyesContexto>({
+  activo: false,
+  cargado: false,
+  borrador: null,
+  fijarBorrador: () => {},
+});
 const CLAVE = "reyes-config";
 
 export function ReyesProvider({ children }: { children: ReactNode }) {
   const [activo, setActivo] = useState(false);
   const [cargado, setCargado] = useState(false);
+  const [borrador, setBorrador] = useState<SaldoReyes | null>(null);
 
   useEffect(() => {
     try {
@@ -49,7 +64,11 @@ export function ReyesProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  return <Contexto.Provider value={{ activo, cargado }}>{children}</Contexto.Provider>;
+  return (
+    <Contexto.Provider value={{ activo, cargado, borrador, fijarBorrador: setBorrador }}>
+      {children}
+    </Contexto.Provider>
+  );
 }
 
 export function useReyes(): ReyesContexto {

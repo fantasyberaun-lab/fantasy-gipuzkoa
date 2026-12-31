@@ -98,10 +98,11 @@ export default function TabNav() {
     ? TABS.filter((tab) => tab.href !== "/mercado").map((tab) => (tab.href === "/plantilla" ? TAB_MATCH : tab))
     : TABS;
   // Reyes ocupa el sitio de Plantilla (o de Match), que queda oculta mientras dure el evento.
-  // También se oculta el Mercado: los fichajes del torneo se hacen dentro de Reyes.
+  // También se oculta el Mercado (los fichajes del torneo se hacen dentro de Reyes) y la pestaña
+  // Jugadores, que se confundía con los fichajes de Reyes. Vuelven solas al apagar el evento.
   const tabs = reyesActivo
     ? base
-        .filter((tab) => tab.href !== "/mercado")
+        .filter((tab) => tab.href !== "/mercado" && tab.href !== "/jugadores")
         .map((tab) => (tab.href === "/plantilla" || tab.href === "/match" ? TAB_REYES : tab))
     : base;
 
